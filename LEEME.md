@@ -129,7 +129,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Súper) | Queso en bolsa, Papitas | Carne en plástico, Pan en bolsa, ¡Sin bolsa! |
 | Imágenes (Música) | Grabadora (apagada), Grabadora (sonando) | |
 | Imágenes (Redes) | Letrero «Link en mi perfil», Like y compartir, Palomita (sí), Tache (no) | Multitud festejando, Barra de carga atorada en 1 % |
-| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |
+| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Cuaderno de apuntes (fusiones) | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |
 | Imágenes (Animales) | Huellita, Osito | Oso grizzly rugiendo, Osito mareado, Rasguños de oso |
 | Imágenes (Noticias) | | Escritorio de noticias (va enfrente del personaje) |
 | Imágenes (Dibujos) | Garabato: pollo con ansiedad, Taco feliz con lentes (hecho en Trazo), Dibujo feo: ajolote enojado | Aguacate kawaii (hecho en Trazo), Dibujo bonito: ajolote enojado |
@@ -145,7 +145,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Efectos cartoon) | Destello de golpe, Rayo, Explosión, Gotas de agua | Espiral de mareo, Fuego verde, Nube de humo, Corazón brillante, Nube de lluvia, Bomba, Bola de fuego, Brillitos, Burbujas, Pantalla congelada (vertical y horizontal: escarcha en las orillas y carámbanos; ponla a pantalla completa) |
 | Imágenes (Cielo y clima) | Sol, Nube, Luna | Arcoíris, Nube de tormenta, Lluvia de corazones, Tornado, Estrella fugaz, Estrellita, Planeta Tierra |
 | Imágenes (Stickers) | Corona, Letrero GO, Trébol | Trébol de 4 hojas, Llave, Llave dorada, Macarons, Globo aerostático, Cohete, Uvas, Cerezas, Hoja, Letrero DANGER |
-| Imágenes (Aparatos) | Lavadora, Televisión, Computadora | Secadora, Aspiradora, Aspiradora robot, Plancha y burro, Vaporizador de ropa, Pantalla curva, Laptop, Control de consola, Lentes de realidad virtual, Bocina, Radio |
+| Imágenes (Aparatos) | Lavadora, Televisión, Computadora, Tele de bulbos | Secadora, Aspiradora, Aspiradora robot, Plancha y burro, Vaporizador de ropa, Pantalla curva, Laptop, Control de consola, Lentes de realidad virtual, Bocina, Radio, Consola retro con control |
 | Estilos de texto | Noticiero (cintillo rojo) | |
 | Ropa | Mandil de mamá | Uniforme naranja, Tubos para el pelo |
 | Gestos | Harto, Desvelado, Serio (voz de papá), Aliviado, Malvado (mirada que da miedo), Carcajada (muerto de risa), Llorando de risa (XD), Aguantándose la risa | Silencio incómodo, Incrédulo, Sintiendo la canción, Inocente (yo no fui), Apenado (¡qué bruto!) |
