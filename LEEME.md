@@ -123,13 +123,13 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 
 | Recurso | Gratis | Pro ✦ |
 |---|---|---|
-| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Patio militar, Salón de clases | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |
+| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Patio militar, Salón de clases, Iglesia, Templo místico, Puertas del cielo | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |
 | Marionetas listas (Frutas) | Plátano, Fresa, Naranja | Piña, Sandía, Aguacate, Uvas, Mango, Coco |
 | Ojos listos | Brillantes, Puntitos, Caricatura, Con color, Con pestañas | Anime, De gato, Clásicos, Pantalla, Botones |
 | Imágenes (Súper) | Queso en bolsa, Papitas | Carne en plástico, Pan en bolsa, ¡Sin bolsa! |
 | Imágenes (Música) | Grabadora (apagada), Grabadora (sonando) | |
 | Imágenes (Redes) | Letrero «Link en mi perfil», Like y compartir, Palomita (sí), Tache (no) | Multitud festejando, Barra de carga atorada en 1 % |
-| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Cuaderno de apuntes (fusiones) | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |
+| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Fajo de billetes, Biblia, Lámpara mágica, Cuaderno de apuntes (fusiones) | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |
 | Imágenes (Animales) | Huellita, Osito | Oso grizzly rugiendo, Osito mareado, Rasguños de oso |
 | Imágenes (Noticias) | | Escritorio de noticias (va enfrente del personaje) |
 | Imágenes (Dibujos) | Garabato: pollo con ansiedad, Taco feliz con lentes (hecho en Trazo), Dibujo feo: ajolote enojado | Aguacate kawaii (hecho en Trazo), Dibujo bonito: ajolote enojado |
@@ -142,12 +142,13 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Cárcel) | Charquito de agua, Gota de agua | |
 | Imágenes (Cocina, Comida, Frutas y verduras) | Cartón de huevos, Cartón de huevos vacío, Plátano, Molcajete, Taza de café, Microondas, Pizza enojada | 143 íconos: utensilios, ollas y sartenes y aparatos (batidoras, licuadoras, cafeteras, arrocera…) en Cocina; panes y platillos en Comida; frutas y verduras aparte (PNG en `recursos/imagenes/cocina/`); Hot cakes; Microondas y freidora de aire, Horno tostador, Tostador (2), Licuadora sonriente, Procesador de alimentos (2), Batidora de pedestal roja, Cafetera de goteo, Taco con ansiedad, Pastel que llora |
 | Imágenes (Señales) | Prohibido el paso, Precaución (triángulo vacío), Flecha a la derecha, Letrero de madera | Peatón, Hombres trabajando, Discapacidad, Reciclaje, Señal redonda amarilla (vacía), Señal de prohibido (vacía), Información |
-| Imágenes (Efectos cartoon) | Destello de golpe, Rayo, Explosión, Gotas de agua | Espiral de mareo, Fuego verde, Nube de humo, Corazón brillante, Nube de lluvia, Bomba, Bola de fuego, Brillitos, Burbujas, Pantalla congelada (vertical y horizontal: escarcha en las orillas y carámbanos; ponla a pantalla completa) |
+| Imágenes (Efectos cartoon) | Destello de golpe, Rayo, Explosión, Gotas de agua | Espiral de mareo, Fuego verde, Nube de humo, Corazón brillante, Nube de lluvia, Bomba, Bola de fuego, Brillitos, Burbujas, Pantalla congelada (vertical y horizontal: escarcha en las orillas y carámbanos; ponla a pantalla completa), Humo mágico azul |
 | Imágenes (Cielo y clima) | Sol, Nube, Luna | Arcoíris, Nube de tormenta, Lluvia de corazones, Tornado, Estrella fugaz, Estrellita, Planeta Tierra |
 | Imágenes (Stickers) | Corona, Letrero GO, Trébol | Trébol de 4 hojas, Llave, Llave dorada, Macarons, Globo aerostático, Cohete, Uvas, Cerezas, Hoja, Letrero DANGER |
 | Imágenes (Aparatos) | Lavadora, Televisión, Computadora, Tele de bulbos | Secadora, Aspiradora, Aspiradora robot, Plancha y burro, Vaporizador de ropa, Pantalla curva, Laptop, Control de consola, Lentes de realidad virtual, Bocina, Radio, Consola retro con control |
 | Estilos de texto | Noticiero (cintillo rojo) | |
-| Ropa | Mandil de mamá | Uniforme naranja, Tubos para el pelo |
+| Ropa | Mandil de mamá | Uniforme naranja, Tubos para el pelo, Sotana de padre (cuello blanco y crucecita) |
+| En la mano | Biblia | Fajo de billetes |
 | Gestos | Harto, Desvelado, Serio (voz de papá), Aliviado, Malvado (mirada que da miedo), Carcajada (muerto de risa), Llorando de risa (XD), Aguantándose la risa | Silencio incómodo, Incrédulo, Sintiendo la canción, Inocente (yo no fui), Apenado (¡qué bruto!) |
 | Acciones | Señalar arriba (der. e izq.), Presionar botón, Cabeceando (sueño), ¡Se me olvidó! (manos a la cabeza), Reírse a carcajadas, Aguantarse la risa (mano en la boca), Macarena, Floss (hilo dental) | Explicar (una mano), Explicar (dos manos), ¿Es en serio?, Balancearse con la música, Regañar (dedo), Secarse la frente, Persignarse, ¡Qué bruto! (palmada en la frente), Tirarse al piso (acostado), Risa histérica (dándose en la pierna), Revolcarse de risa (en el piso), Orejitas de conejo, Caballito |
 | Adornos de los gestos | Ojeras | |
