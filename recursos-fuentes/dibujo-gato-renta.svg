@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="10" y="10" width="500" height="500" rx="16" fill="#ffffff" stroke="#c9ced8" stroke-width="6"/>
+<rect x="300" y="150" width="160" height="230" fill="#d9b38c" stroke="#333" stroke-width="7"/><path d="M290 150 l90 -70 l90 70" stroke="#333" stroke-width="7" fill="#c0392b"/>
+<rect x="355" y="290" width="50" height="90" fill="#8b5a2b" stroke="#333" stroke-width="6"/>
+<circle cx="150" cy="200" r="55" fill="#f0a040" stroke="#333" stroke-width="7"/><path d="M110 160 l-10 -45 l35 25 M190 160 l10 -45 l-35 25" fill="#f0a040" stroke="#333" stroke-width="7"/>
+<circle cx="132" cy="195" r="6" fill="#333"/><circle cx="170" cy="195" r="6" fill="#333"/><path d="M135 225 q15 -12 30 0" stroke="#333" stroke-width="5"/>
+<path d="M150 255 l0 120 M150 300 l70 -10 M150 300 l-50 30 M150 375 l-30 70 M150 375 l35 70" stroke="#333" stroke-width="8"/>
+<rect x="215" y="270" width="60" height="34" fill="#7cc576" stroke="#333" stroke-width="5"/><text x="232" y="296" font-family="DejaVu Sans" font-size="24" fill="#2d6a2d" font-weight="bold">$</text>
+<path d="M120 210 q-14 20 -6 34 M190 214 q10 18 0 30" stroke="#5aa0ff" stroke-width="6"/>
+</g></svg>
