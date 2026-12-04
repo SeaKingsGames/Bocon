@@ -12,12 +12,19 @@ async function usados(uid,mes){
   return r.ok&&Array.isArray(r.j)&&r.j[0]?r.j[0].usados:0;
 }
 const rpc=(fn,args)=>L.db('rpc/'+fn,{method:'POST',body:JSON.stringify(args)});
+// Tiempo para la IA, contado desde que llega la petición: acaba antes de maxDuration de vercel.json (60 s),
+// así siempre se contesta y, si falla, el dibujo se devuelve al contador.
+const TIEMPO_IA=50e3;
+const NO_CONTO=' No se contó en tus dibujos del mes.';
 const MENSAJES={
-  agotado:'La IA está muy ocupada o ya se usaron los dibujos de hoy. Intenta en un rato.',
+  agotado:'La IA está muy ocupada o ya se usaron los dibujos de hoy. Intenta en un rato.'+NO_CONTO,
   bloqueado:'Ese dibujo no se puede hacer. Prueba con otra cosa.',
+  tiempo:'La IA tardó demasiado. Intenta otra vez.'+NO_CONTO,
+  cortado:'La IA no alcanzó a terminar el dibujo. Intenta otra vez.'+NO_CONTO,
 };
 
 module.exports=async(req,res)=>{
+  const fin=Date.now()+TIEMPO_IA;
   res.setHeader('Cache-Control','no-store');
   if(!L.configurado()) return res.status(404).json({error:'Dibujar con IA necesita las cuentas de Bocón Pro'});
   const key=L.env('GEMINI_API_KEY');if(!key) return res.status(503).json({error:'Falta la llave de la IA en Vercel (GEMINI_API_KEY)'});
@@ -36,9 +43,9 @@ module.exports=async(req,res)=>{
   const devolver=()=>rpc('bocon_dibujo_devolver',{p_user:u.id,p_mes:mes}).catch(()=>null);
 
   const modelos=(L.env('GEMINI_MODELOS')||'gemini-flash-latest,gemini-flash-lite-latest').split(',').map(x=>x.trim()).filter(Boolean);
-  const g=await T.gemini(key,modelos,p.texto,p.temp);
-  if(g.error){await devolver();return res.status(g.error==='agotado'?429:502).json({error:MENSAJES[g.error]||'La IA no respondió. Intenta otra vez.',usados:n-1,tope:max});}
+  const g=await T.gemini(key,modelos,p.texto,p.temp,fin);
+  if(g.error){await devolver();return res.status(g.error==='agotado'?429:502).json({error:MENSAJES[g.error]||'La IA no respondió. Intenta otra vez.'+NO_CONTO,usados:n-1,tope:max});}
   const svg=T.limpiar(g.texto);
-  if(!svg){await devolver();return res.status(502).json({error:'La IA no regresó un dibujo. Intenta otra vez.',usados:n-1,tope:max});}
+  if(!svg){await devolver();console.log('[dibujar] no se pudo limpiar el SVG de',g.modelo);return res.status(502).json({error:'La IA no regresó un dibujo. Intenta otra vez.'+NO_CONTO,usados:n-1,tope:max});}
   res.status(200).json({svg,usados:n,tope:max});
 };

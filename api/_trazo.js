@@ -53,20 +53,54 @@ function pedido(b){
 }
 
 // Gemini (nivel gratis). Prueba los modelos en orden; el tope del nivel gratis es por proyecto de Google.
-async function gemini(key,modelos,texto,temp){
+// Gemini piensa antes de dibujar y ese razonamiento cuenta dentro de maxOutputTokens: si piensa de más,
+// el SVG llega cortado o vacío y tarda mucho. Por eso se le pide pensar poco (los 2.5 usan thinkingBudget).
+const MINIMO_POR_INTENTO=8e3;
+const pensar=modelo=>/2\.5/.test(modelo)?{thinkingBudget:1024}:{thinkingLevel:'low'};
+const BLOQUEOS=new Set(['SAFETY','PROHIBITED_CONTENT','BLOCKLIST','SPII']);
+const traeSvg=t=>/<svg[\s\S]*<\/svg>/i.test(String(t||''));
+// en Vercel → Logs: por qué falló cada intento (sin datos de la persona)
+const nota=(...x)=>console.log('[dibujar]',...x);
+
+// una petición con el tiempo que queda (fin); si se acaba, se corta y regresa 'tiempo'
+async function llamar(url,opciones,fin){
+  const queda=fin-Date.now();if(queda<MINIMO_POR_INTENTO) return {error:'tiempo'};
+  const corte=new AbortController(),t=setTimeout(()=>corte.abort(),queda);
+  try{const r=await fetch(url,Object.assign({},opciones,{signal:corte.signal}));const j=await r.json().catch(()=>null);return {r,j};}
+  catch(_){return {error:corte.signal.aborted?'tiempo':'red'};}
+  finally{clearTimeout(t);}
+}
+
+async function unGemini(key,modelo,texto,temp,fin,conPensar){
+  const cfg={temperature:temp,maxOutputTokens:16000};if(conPensar) cfg.thinkingConfig=pensar(modelo);
+  const t0=Date.now();
+  const {r,j,error}=await llamar(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({systemInstruction:{parts:[{text:ESTILO}]},contents:[{role:'user',parts:[{text:texto}]}],generationConfig:cfg})},fin);
+  const ms=Date.now()-t0;
+  if(error) return {error,ms};
+  if(r.status===400&&conPensar) return {error:'config',ms};
+  if(r.status===429) return {error:'agotado',ms};
+  if(!r.ok) return {error:'error-'+r.status,ms};
+  const c=j&&j.candidates&&j.candidates[0],u=(j&&j.usageMetadata)||{};
+  const gasto=`piensa ${u.thoughtsTokenCount||0} / dibujo ${u.candidatesTokenCount||0} tokens`;
+  if(!c) return {error:j&&j.promptFeedback&&j.promptFeedback.blockReason?'bloqueado':'vacio',ms,gasto};
+  if(BLOQUEOS.has(c.finishReason)) return {error:'bloqueado',ms,gasto};
+  const out=((c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  // si se acabaron los tokens el SVG llega sin </svg>: eso es falla y se prueba el siguiente modelo
+  if(!traeSvg(out)) return {error:c.finishReason==='MAX_TOKENS'?'cortado':'sin-dibujo',ms,gasto};
+  return {texto:out,ms,gasto};
+}
+
+async function gemini(key,modelos,texto,temp,fin){
   let ultimo='sin-respuesta';
   for(const modelo of modelos){
-    let r;
-    try{
-      r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,{
-        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-        body:JSON.stringify({systemInstruction:{parts:[{text:ESTILO}]},contents:[{role:'user',parts:[{text:texto}]}],generationConfig:{temperature:temp,maxOutputTokens:16000}})});
-    }catch(_){ultimo='red';continue;}
-    if(r.status===429){ultimo='agotado';continue;}
-    if(!r.ok){ultimo='error-'+r.status;continue;}
-    const j=await r.json().catch(()=>null),c=j&&j.candidates&&j.candidates[0];
-    if(!c){ultimo=j&&j.promptFeedback&&j.promptFeedback.blockReason?'bloqueado':'vacio';continue;}
-    return {texto:((c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''),modelo};
+    let g=await unGemini(key,modelo,texto,temp,fin,true);
+    // si el modelo no acepta cómo se le pide pensar, se repite una vez sin eso
+    if(g.error==='config'){nota(modelo,'no aceptó thinkingConfig, va sin él');g=await unGemini(key,modelo,texto,temp,fin,false);}
+    if(!g.error){nota('ok',modelo,g.ms+' ms',g.gasto);return {texto:g.texto,modelo};}
+    nota('falló',modelo,g.error,g.ms+' ms',g.gasto||'');ultimo=g.error;
+    if(g.error==='bloqueado'||g.error==='tiempo') break;
   }
   return {error:ultimo};
 }
