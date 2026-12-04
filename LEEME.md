@@ -123,7 +123,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 
 | Recurso | Gratis | Pro ✦ |
 |---|---|---|
-| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Patio militar, Salón de clases, Iglesia, Templo místico, Puertas del cielo | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |
+| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Patio militar, Salón de clases, Iglesia, Templo místico, Puertas del cielo, Fachada de noche, Fachada de noche (puerta cerrada) | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |
 | Marionetas listas (Frutas) | Plátano, Fresa, Naranja | Piña, Sandía, Aguacate, Uvas, Mango, Coco |
 | Ojos listos | Brillantes, Puntitos, Caricatura, Con color, Con pestañas | Anime, De gato, Clásicos, Pantalla, Botones |
 | Imágenes (Súper) | Queso en bolsa, Papitas | Carne en plástico, Pan en bolsa, ¡Sin bolsa! |
@@ -135,7 +135,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Dibujos) | Garabato: pollo con ansiedad, Taco feliz con lentes (hecho en Trazo), Dibujo feo: ajolote enojado | Aguacate kawaii (hecho en Trazo), Dibujo bonito: ajolote enojado |
 | Imágenes (Frutas kawaii, sin boca: sirven para «Marioneta desde una imagen») | Manzana, Naranja, Limón | Fresa, Piña, Uvas, Mora azul, Kiwi, Sandía |
 | Imágenes (Día de Muertos) | | Cempasúchil |
-| Imágenes (Casa; los muebles van detrás de los personajes) | Mesa de comedor (va enfrente), Sillón de dos plazas, Cama, Mesa de centro, Refrigerador | Cama: cabecera, Cama: cobija, Sillón individual, Librero, Buró con lámpara, Comedor, Ropero, Estufa, Escritorio, Cómoda |
+| Imágenes (Casa; los muebles van detrás de los personajes) | Mesa de comedor (va enfrente), Sillón de dos plazas, Cama, Mesa de centro, Refrigerador, Casita de perro | Cama: cabecera, Cama: cobija, Sillón individual, Librero, Buró con lámpara, Comedor, Ropero, Estufa, Escritorio, Cómoda |, Casita de perro: frente (ponla encima de la casita y mete a alguien por el hueco)
 | Imágenes (Emociones) | Símbolo de enojo | |
 | Imágenes (Juguetes) | Carrito de juguete | Muñeca, Bloques ABC |
 | Imágenes (Sustos) | Telaraña con araña | Fantasma: señora de vestido azul |
