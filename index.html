@@ -2356,6 +2356,30 @@ function poseAt(ch,t){
 }
 // centro visual de un elemento (para que la cámara lo siga)
 function objCenter(o,t){const pl=placeAt(o,t);return isProp(o)||isBoca(o)?{x:pl.x,y:pl.y}:{x:pl.x,y:pl.y+.55*unitN()*pl.s};}
+// efectos de cámara que no son tomas (no mueven el encuadre)
+const camFx=s=>s.kind==='temblor'||s.kind==='drama';
+// «Blanco y negro dramático»: entra en .35 s y sale en .2 s (si llega al final de la escena se queda hasta el último cuadro); amp = intensidad
+function dramaAt(sc,t){let k=0,fin=null;for(const s of sc.cams||[]) if(s.kind==='drama'&&t>=s.t0&&t<s.t1){if(fin==null) fin=contentEnd(sc);const d=s.t1-s.t0,sal=s.t1>=fin-.02?9:(s.t1-t)/Math.min(.2,d/2),a=Math.min(1,(t-s.t0)/Math.min(.35,d/2),sal);k=Math.max(k,a*clamp(s.amp==null?1:s.amp,0,1));}return k;}
+const CAN_FILTER=(()=>{try{const t=document.createElement('canvas').getContext('2d');t.filter='grayscale(1)';return t.filter==='grayscale(1)';}catch(e){return false;}})();
+let dramaCv=null;
+function applyDrama(c,k){
+  const cv=c.canvas;if(!cv||!cv.width||!cv.height) return;const w=cv.width,h=cv.height,ct=1+.45*k;
+  c.save();c.setTransform(1,0,0,1,0,0);
+  if(CAN_FILTER){
+    if(!dramaCv) dramaCv=document.createElement('canvas');
+    if(dramaCv.width!==w||dramaCv.height!==h){dramaCv.width=w;dramaCv.height=h;}
+    const d=dramaCv.getContext('2d');d.setTransform(1,0,0,1,0,0);d.globalCompositeOperation='copy';d.drawImage(cv,0,0);
+    c.globalCompositeOperation='copy';c.filter=`grayscale(${k}) contrast(${ct}) brightness(${1+.06*k})`;c.drawImage(dramaCv,0,0);c.filter='none';
+  }else{
+    const im=c.getImageData(0,0,w,h),a=im.data;
+    for(let i=0;i<a.length;i+=4){const y=.299*a[i]+.587*a[i+1]+.114*a[i+2];for(let j=0;j<3;j++){const v=a[i+j]+(y-a[i+j])*k;a[i+j]=(v-128)*ct+128;}}
+    c.putImageData(im,0,0);
+  }
+  // viñeta oscura en las orillas
+  const g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.32,w/2,h/2,Math.hypot(w,h)/2);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*k})`);
+  c.globalCompositeOperation='source-over';c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();
+}
 function camTarget(sc,s,t){
   if(!s) return FULL;
   if(s.kind==='zona') return s.zone;
@@ -2366,6 +2390,7 @@ function camAt(sc,t){
   let st=null,prev=null,shake=0;const auto=acOn(sc);
   for(const s of sc.cams){
     if(s.kind==='temblor'){if(t>=s.t0&&t<s.t1){const k=(t-s.t0)/(s.t1-s.t0);shake=Math.max(shake,(s.amp||1)*Math.min(1,k*8)*(1-k*.7));}continue;}
+    if(s.kind==='drama') continue;
     if(auto) continue;
     if(t>=s.t1){prev=s;continue;}
     if(t>s.t0){const from=camTarget(sc,prev,t),to=camTarget(sc,s,t),e=moveFx(s.ease,(t-s.t0)/(s.t1-s.t0),s.t1-s.t0,0).e;st={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,z:from.z+(to.z-from.z)*e};}
@@ -2668,6 +2693,7 @@ function drawScene(c,W,H,sc,t,opt){
   drawThrows(c,sc,W,H,t);
   if(opt.overlay) drawOverlay(c,W,H,sc,t,cam);
   c.restore();
+  if(!opt.transparent){const dk=dramaAt(sc,t);if(dk>0) applyDrama(c,dk);}
   return cam;
 }
 function applyTrans(c,W,H,kind,k,transparent){
@@ -5329,7 +5355,7 @@ const IC={
   layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>',
   text:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>'
 };
-const CAM_KIND={zona:'Acercar',seguir:'Seguir',completa:'Toma completa',temblor:'Temblor'};
+const CAM_KIND={zona:'Acercar',seguir:'Seguir',completa:'Toma completa',temblor:'Temblor',drama:'Blanco y negro'};
 const tg=(act,id,on,icOn,icOff,title)=>`<button type="button" class="tgl${on?' on':''}" data-tg="${act}" data-id="${id}" title="${title}" aria-pressed="${!!on}">${on?icOn:icOff}</button>`;
 
 // ===== Línea de tiempo =====
@@ -5679,11 +5705,12 @@ function selSection(){
       '<p class="note">En el escenario arrastra el círculo blanco (salida) o el azul (llegada).</p>'+del,{hl:true,open:true});
     if(s.kind==='cam'){
       const sc=cur(),targets=[...sc.chars,...sc.props].map(o=>[o.id,o.name]);
-      let body=fSelect('data-b','ckind','Toma',[['zona','Acercar a una zona'],['seguir','Seguir a alguien'],['completa','Regresar a toma completa'],['temblor','Temblor de cámara']],b.kind,true);
+      let body=fSelect('data-b','ckind','Toma',[['zona','Acercar a una zona'],['seguir','Seguir a alguien'],['completa','Regresar a toma completa'],['temblor','Temblor de cámara'],['drama','Blanco y negro dramático']],b.kind,true);
       if(b.kind==='zona') body+=fRange('data-b','zoom','Acercamiento',100,500,Math.round(b.zone.z*100),'x',5)+'<p class="note">En "Escena completa" arrastra el cuadro blanco para elegir la zona; desde una esquina cambia el tamaño.</p>';
       if(b.kind==='seguir') body+=(targets.length?fSelect('data-b','target','Seguir a',targets,b.target,true):'<p class="note">Agrega un personaje para seguirlo.</p>')+fRange('data-b','zoom','Acercamiento',100,500,Math.round((b.zoom||2)*100),'x',5);
       if(b.kind==='temblor') body+=fRange('data-b','amp','Intensidad',20,300,Math.round((b.amp||1)*100),'pct',5);
-      if(b.kind!=='temblor') body+=moveSelect('data-b','ease',b.ease);
+      if(b.kind==='drama') body+=fRange('data-b','amp','Intensidad',20,100,Math.round((b.amp==null?1:b.amp)*100),'pct',5)+'<p class="note">Todo se pone en blanco y negro con contraste y orillas oscuras mientras dura el bloque.</p>';
+      if(!camFx(b)) body+=moveSelect('data-b','ease',b.ease);
       return sec('selb','Toma de cámara',body+time+del,{hl:true,open:true});
     }
   }
@@ -6079,7 +6106,7 @@ function openBubblePicker(){
 }
 function openCamPicker(){
   const sc=cur(),o=objIn(sc,S.selObj)||sc.chars[0];
-  const opts=[['auto','Automática: sigue al que habla','Se acerca sola al personaje que está hablando, toda la escena.'],['zona','Acercar a una zona','La cámara se acerca a donde tú elijas.'],['seguir','Seguir a '+(o?o.name:'alguien'),'La cámara lo acompaña mientras se mueve.'],['completa','Toma completa','Regresa al encuadre normal.'],['temblor','Temblor','Sacudida para golpes o sustos.']];
+  const opts=[['auto','Automática: sigue al que habla','Se acerca sola al personaje que está hablando, toda la escena.'],['zona','Acercar a una zona','La cámara se acerca a donde tú elijas.'],['seguir','Seguir a '+(o?o.name:'alguien'),'La cámara lo acompaña mientras se mueve.'],['completa','Toma completa','Regresa al encuadre normal.'],['temblor','Temblor','Sacudida para golpes o sustos.'],['drama','Blanco y negro dramático','Para momentos tristes o de drama: todo se pone en blanco y negro.']];
   openModal({title:'Toma de cámara',body:`<div class="opts">${opts.map(([k,l,d])=>`<button type="button" class="opt" data-pk="${k}" style="text-align:left"><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div><p class="note">Se pone en el cabezal. Cada toma pasa suave de la anterior a la nueva; ajusta cuánto tarda en la pista "Cámara".</p>`,
     onPick:k=>{if(k==='auto'){const sc=cur();sc.autocam=Object.assign({z:1.7,wide:true},sc.autocam||{},{mode:'suave'});sc.camOn=true;setView('cam');S.selObj=null;S.sel=null;refreshAll();save();if(isPhone()) mobOpen('right','acam','Cámara automática');toast('Cámara automática prendida: sigue al que habla');return;}addCam(k);}});
 }
@@ -6111,12 +6138,12 @@ function addMove(){
   toast(`Arrastra a ${o.name} a donde debe llegar`);
 }
 function addCam(kind){
-  const sc=cur();if(playing) pause();const t=snap(S.t),len=kind==='temblor'?.6:1;
+  const sc=cur();if(playing) pause();const t=snap(S.t),len=kind==='temblor'?.6:kind==='drama'?3:1;
   const t1=snap(freeSlot(sc.cams,t,len)||t);if(t1-t<MIN_BLOCK){toast('Aquí ya hay una toma: mueve el cabezal a un espacio libre');return;}
   const o=objIn(sc,S.selObj)||sc.chars[0],s={id:'k'+uid(),kind,t0:t,t1,ease:'suave'};
   if(kind==='zona'){const c=o?objCenter(o,t):{x:.5,y:.45};s.zone={x:c.x,y:c.y,z:2};}
   if(kind==='seguir'){if(!o){toast('Primero agrega a alguien para seguirlo');return;}s.target=o.id;s.zoom=2;}
-  if(kind==='temblor') s.amp=1;
+  if(kind==='temblor'||kind==='drama') s.amp=1;
   sc.cams.push(s);sc.cams.sort(byT0);S.sel={kind:'cam',id:s.id};seek(t1);
   if(kind==='zona') setView('full');
   refreshAll();save();toast(kind==='zona'?'Arrastra el cuadro blanco a la zona que quieres':CAM_KIND[kind]+' en '+tc(t).join(':'));
@@ -7558,7 +7585,7 @@ function autoCamAt(sc,t){
 }
 // mezcla con las tomas puestas a mano: una toma manual manda desde que empieza hasta el siguiente cambio de voz
 function autoCamWithManual(sc,t){
-  let m=null;for(const s of sc.cams) if(s.kind!=='temblor'&&s.t0<=t) m=s;
+  let m=null;for(const s of sc.cams) if(!camFx(s)&&s.t0<=t) m=s;
   if(m){
     const sh=autoShots(sc),nx=sh.find(x=>x.t0>m.t1),hold=nx?nx.t0:1e9;
     if(t<hold){const to=camTarget(sc,m,t);if(t>=m.t1) return to;const from=autoCamAt(sc,m.t0),e=moveFx(m.ease,(t-m.t0)/(m.t1-m.t0),m.t1-m.t0,0).e;return {x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,z:from.z+(to.z-from.z)*e};}
@@ -7568,7 +7595,7 @@ function autoCamWithManual(sc,t){
 // convierte las tomas automáticas en tomas normales para editarlas una por una
 function acBake(sc){
   const sh=autoShots(sc);if(!sh.length){toast('No hay voces en esta escena para armar las tomas');return;}
-  const cuts=sc.autocam.mode==='cortes',man=sc.cams.filter(s=>s.kind!=='temblor'),out=[];
+  const cuts=sc.autocam.mode==='cortes',man=sc.cams.filter(s=>!camFx(s)),out=[];
   sh.forEach((s,i)=>{
     const nx=sh[i+1],len=cuts?2/FPS:Math.min(.7,Math.max(MIN_BLOCK,((nx?nx.t0:s.t0+1)-s.t0)*.6));
     const b={id:'k'+uid(),kind:s.id?'seguir':'completa',t0:s.t0,t1:s.t0+len,ease:cuts?'lineal':'suave'};if(s.id){b.target=s.id;b.zoom=Math.round(s.z*100)/100;}
@@ -7584,7 +7611,7 @@ function autoCamSection(sc){
   if(on){
     b+=fRange('data-ac','z','Qué tan cerca',110,300,Math.round((+A.z||1.7)*100),'pct',5)+
       `<label class="f"><span>Silencios</span><span class="val"><input type="checkbox" data-ac="wide"${A.wide!==false?' checked':''}> <small class="muted">toma completa cuando nadie habla</small></span></label>`+
-      `<p class="note">${names.length?'Sigue a: '+esc(names.join(', '))+'.':'Todavía no hay voces: en cuanto pongas una, la cámara la sigue.'}${sc.cams.some(s=>s.kind!=='temblor')?' Tus tomas a mano también cuentan: mandan hasta que habla alguien más.':''}${sc.camOn===false?' Ojo: la cámara está apagada en la línea de tiempo (ícono de la cámara).':''}</p>`+
+      `<p class="note">${names.length?'Sigue a: '+esc(names.join(', '))+'.':'Todavía no hay voces: en cuanto pongas una, la cámara la sigue.'}${sc.cams.some(s=>!camFx(s))?' Tus tomas a mano también cuentan: mandan hasta que habla alguien más.':''}${sc.camOn===false?' Ojo: la cámara está apagada en la línea de tiempo (ícono de la cámara).':''}</p>`+
       `<div class="btns"><button type="button" class="btn sm" data-act="acBake">Convertir en tomas que puedo editar</button></div>`;
   } else b+='<p class="note">La cámara se acerca sola al personaje que está hablando y regresa a la toma completa en los silencios. Ideal para pláticas.</p>';
   return sec('acam','Cámara automática',b,{cnt:on?'•':null,open:on});
@@ -9876,7 +9903,7 @@ function applyMeme(key){
   let zone=null;
   if(R.cam&&!acOn(sc)){
     const tgt=ch||sc.chars[0],c=tgt?objCenter(tgt,t):{x:.5,y:.45},z=R.cam==='golpe'?1.7:R.cam==='dramatico'?2.5:1.55,tin=R.cam==='golpe'?.12:R.cam==='dramatico'?.35:dur*.75;
-    const end=snap(t+dur),man=sc.cams.filter(s=>s.kind!=='temblor');
+    const end=snap(t+dur),man=sc.cams.filter(s=>!camFx(s));
     for(const s of man) if(s.t0<end+.35&&s.t1>t) sc.cams.splice(sc.cams.indexOf(s),1);
     zone={x:c.x,y:c.y-.03,z};sc.cams.push({id:'k'+uid(),kind:'zona',t0:t,t1:snap(t+Math.max(MIN_BLOCK*.5,tin)),ease:R.cam==='lento'?'suave':'frenando',zone});
     sc.cams.push({id:'k'+uid(),kind:'completa',t0:end,t1:snap(end+.3),ease:'suave'});sc.cams.sort(byT0);
@@ -10206,6 +10233,8 @@ const REC_IMGS=[
   {k:'cocProcesadorDeAlimentos',label:'Procesador de alimentos',src:'recursos/imagenes/cocina/procesador-de-alimentos.png',cat:'Cocina',pro:1},
   {k:'cocLicuadoraDeInmersion',label:'Licuadora de inmersión',src:'recursos/imagenes/cocina/licuadora-de-inmersion.png',cat:'Cocina',pro:1},
   {k:'cocEspecieros',label:'Especieros',src:'recursos/imagenes/cocina/especieros.png',cat:'Cocina',pro:1},
+  {k:'cocPlatoVacio',label:'Plato vacío (con migajas)',src:'recursos/imagenes/cocina/plato-vacio.webp',cat:'Cocina'},
+  {k:'cocVasoDeAgua',label:'Vaso de agua',src:'recursos/imagenes/cocina/vaso-de-agua.webp',cat:'Cocina'},
   {k:'cocMortero',label:'Mortero',src:'recursos/imagenes/cocina/mortero.png',cat:'Cocina',pro:1},
   {k:'cocCuchilloDeSierra',label:'Cuchillo de sierra',src:'recursos/imagenes/cocina/cuchillo-de-sierra.png',cat:'Cocina',pro:1},
   {k:'cocRalladorFino',label:'Rallador fino',src:'recursos/imagenes/cocina/rallador-fino.png',cat:'Cocina',pro:1},
