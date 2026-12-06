@@ -10,6 +10,7 @@ mkdir -p "$C"
 python3 -c "import faster_whisper" 2>/dev/null || pip install -q --break-system-packages faster-whisper
 python3 -c "import playwright" 2>/dev/null || pip install -q --break-system-packages playwright
 python3 -c "import numpy, scipy" 2>/dev/null || pip install -q --break-system-packages numpy scipy
+python3 -c "import cv2, PIL" 2>/dev/null || pip install -q --break-system-packages opencv-python-headless pillow  # gameplay.py
 
 # 2. Whisper small (CT2). Hugging Face suele estar bloqueado: viene partido en 4 paquetes de npm.
 W="$C/whisper"

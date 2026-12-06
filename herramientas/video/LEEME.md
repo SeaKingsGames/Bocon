@@ -8,7 +8,7 @@ Para hacer videos con Bocón sin abrir la app: se maneja desde Python con las mi
 bash herramientas/video/preparar.sh
 ```
 
-Instala lo de Python, baja Whisper small desde npm (unos 250 MB, porque Hugging Face suele estar bloqueado) y arma las fuentes de la app desde @fontsource. Todo se guarda en `~/.cache/bocon-video`. Si se vuelve a correr, no baja nada de nuevo.
+Instala lo de Python (OpenCV y Pillow para `gameplay.py`), baja Whisper small desde npm (unos 250 MB, porque Hugging Face suele estar bloqueado) y arma las fuentes de la app desde @fontsource. Todo se guarda en `~/.cache/bocon-video`. Si se vuelve a correr, no baja nada de nuevo.
 
 ## Video rápido (un comando)
 
@@ -54,6 +54,53 @@ with Bocon() as b:
 - `b.desde_imagen('personaje.png', 'Nombre')`: arma una marioneta con «Marioneta desde una imagen» (PNG transparente o fondo verde).
 - `b.texto(..., scale=2.5)`: si no le das `wrap`, lo calcula para que el texto quepa a lo ancho (el ancho crece con la escala).
 - `b.guardar_proyecto('video.bocon.json')`: solo si se necesita el proyecto para editarlo en Bocón.
+- `b.exportar_sin_fondo('lito.webm')`: el video con fondo transparente. `.webm` (VP9 con transparencia) sirve para OBS, navegadores y `gameplay.py`; `.mov` (ProRes 4444) para Premiere, DaVinci o Final Cut. Sale de los cuadros PNG de la app, así que no se brinca cuadros. `audio=False` para que salga sin sonido.
+
+## Videos de gameplay (estilo Fernanfloo / Rubius)
+
+`gameplay.py` edita la grabación de un juego: partes con velocidad, zooms de golpe, temblores, textos que gritan, memes, efectos de sonido, subtítulos, una marioneta de VTuber con lip-sync y música. Los sonidos salen del repo privado `SeaKingsGames/Marionetas` (carpeta `sonidos/`, clonado en `/home/claude/marionetas`; otra ruta con `BOCON_SONIDOS`).
+
+```python
+import sys; sys.path.insert(0, 'herramientas/video')
+from gameplay import Edicion, vtuber, catalogo_sonidos
+
+e = Edicion('toma.mp4', formato='9:16')           # OBS o grabar.py; si la forma no cuadra, lo que sobra va borroso
+e.tramo(0, 4)                                     # partes del original, en orden
+e.tramo(10, 18, vel=2)                            # acelerado (.5 = cámara lenta)
+e.tramo(30.5, dur=1.5, vel=0)                     # cuadro congelado
+e.voz('01.mp3', .3); e.voz('02.mp3', 3.1)         # un mp3 por línea, en segundos del video final
+e.subtitulos()                                    # Whisper; si hay VTuber abajo, se suben para no taparlo
+e.zoom(5.2, x=.5, y=.4, escala=1.8)               # de golpe; suave=True para acercarse poco a poco
+e.temblor(8.0, 8.6)
+e.drama(9, 11)                                    # blanco y negro con viñeta
+e.texto('¡¿QUÉ?!', 8.0, 9.2, estilo='grito')      # grito, rojo, meme o normal
+e.imagen('meme.png', 12, 13.5, x=.7, y=.3, ancho=.4, anim='pop')
+e.sonido('golpe-cabeza', 8.0)                     # nombre solo o 'golpes/golpe-cabeza'; catalogo_sonidos() los lista
+e.vtuber(vtuber('/home/claude/marionetas/Lito de frente.marioneta.json', e.pista_voz(),
+                gestos=[('feliz', 0, 3)], poses=[('saludar', .2, 1.6)]))
+e.musica('kevin-macleod-sneaky-snitch')           # o musica(estilo='tonta') hecha con código
+e.hoja([1, 5, 8.2], 'revisar.jpg')                # revisar antes de armar
+e.render('video.mp4')                             # imprime el crédito de la música si lo necesita
+```
+
+- Los tiempos de voces, zooms, textos y sonidos son del **video final** (después de los tramos). `e.tramo()` regresa dónde empieza cada parte.
+- La voz va arriba: el sonido del juego y la música bajan solos cuando hablan. Sale en AAC a -14 LUFS.
+- `vtuber()` anima la marioneta con la pista completa de voces (`e.pista_voz()`) y la exporta sin fondo; `e.vtuber(webm, esquina='abajo-izq'|'abajo-der'|'arriba-izq'|'arriba-der', marco=True)` la pone en un recuadro de cámara (o sin recuadro con `marco=False`).
+- `sonido(..., memes=True)` deja usar `memes/` (pueden reclamar el video); las groserías nunca.
+
+## Grabar juegos web
+
+`grabar.py` abre la página en Chrome sin ventana y guarda cada cuadro que pinta, así la toma sale fluida aunque la máquina vaya lenta.
+
+```python
+from grabar import Grabadora
+with Grabadora('/home/claude/arcada', 'ajolote-volador.html', 'toma') as g:   # carpeta, página, salida
+    g.pagina.evaluate("start()")      # JS del juego, g.pagina.mouse o g.pagina.keyboard (Playwright)
+    g.marca('empieza'); g.esperar(5)  # marcas con su segundo para cuadrar la voz
+# toma/toma.mp4 (vertical 1080×1920 a 30 cuadros por segundo) y toma/toma.json con las marcas
+```
+
+No graba el sonido del juego: los efectos se ponen en la edición.
 
 ## Archivos
 
@@ -63,3 +110,5 @@ with Bocon() as b:
 - `musica.py`: música de fondo con código, sin derechos de autor (`python3 musica.py --estilo tonta --dur 20`).
 - `bocon.py`: abre Bocón sin ventana y trae los atajos.
 - `video_rapido.py`: el video de un comando.
+- `gameplay.py`: edición de gameplay con efectos, sonidos, subtítulos y VTuber.
+- `grabar.py`: graba juegos web cuadro por cuadro.
