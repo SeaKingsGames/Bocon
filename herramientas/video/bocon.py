@@ -8,7 +8,7 @@
         b.subtitulos(ch, 'voz.palabras.json')  # sale de transcribir.py
         b.musica(estilo='alegre')              # al final: dura lo que dure el video
         b.cuadros([1, 3, 5], 'cuadros/')
-        b.exportar('video.mp4')
+        b.exportar('video.mp4')               # o b.exportar_sin_fondo('lito.webm') para encimarlo en otro video
 
 Para lo que no tenga atajo: b.js("...código de la app...", arg). Ver LEEME.md de esta carpeta."""
 import base64, json, mimetypes, os, subprocess, sys, tempfile
@@ -249,6 +249,32 @@ class Bocon:
             self.js("runExport({fmt:'mp4',scope:'movie',res:arg});", res)
         d.value.save_as(crudo)
         terminar_audio(crudo, salida, lufs, tp)
+        return salida
+
+    def exportar_sin_fondo(self, salida, res='720', fps=30, audio=True):
+        """Video con fondo transparente. .webm = VP9 con transparencia (OBS, navegadores y gameplay.py);
+        .mov = ProRes 4444 (Premiere, DaVinci, Final Cut). Sale de los cuadros PNG sin fondo de la app, así que no se brinca cuadros."""
+        import shutil, zipfile
+        tmp = tempfile.mkdtemp(); zf = os.path.join(tmp, 'cuadros.zip')
+        with self.page.expect_download(timeout=60 * 60 * 1000) as d:
+            self.js("runExport({fmt:'png',scope:'movie',res:arg.r,fps:arg.f});", {'r': res, 'f': fps})
+        d.value.save_as(zf)
+        zipfile.ZipFile(zf).extractall(tmp)
+        dirs = [os.path.join(tmp, x) for x in os.listdir(tmp) if os.path.isdir(os.path.join(tmp, x))]
+        if not dirs: raise RuntimeError('La app no dejó cuadros (¿la escena está vacía?). Errores: ' + '; '.join(self.errores[-3:]))
+        wav = os.path.join(dirs[0], 'audio.wav')
+        args = ['ffmpeg', '-v', 'error', '-y', '-framerate', str(fps), '-i', os.path.join(dirs[0], 'cuadro_%05d.png')]
+        con_audio = audio and os.path.exists(wav)
+        if con_audio: args += ['-i', wav]
+        if salida.lower().endswith('.mov'):
+            args += ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0']
+            args += ['-c:a', 'pcm_s16le'] if con_audio else []
+        else:
+            args += ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '30', '-row-mt', '1',
+                     '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '0']
+            args += ['-c:a', 'libopus', '-b:a', '128k'] if con_audio else []
+        subprocess.run(args + ['-shortest', salida] if con_audio else args + [salida], check=True)
+        shutil.rmtree(tmp, ignore_errors=True)
         return salida
 
 
