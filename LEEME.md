@@ -130,13 +130,13 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Súper) | Queso en bolsa, Papitas | Carne en plástico, Pan en bolsa, ¡Sin bolsa! |
 | Imágenes (Música) | Grabadora (apagada), Grabadora (sonando) | |
 | Imágenes (Redes) | Letrero «Link en mi perfil», Like y compartir, Palomita (sí), Tache (no) | Multitud festejando, Barra de carga atorada en 1 % |
-| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Fajo de billetes, Biblia, Lámpara mágica, Cuaderno de apuntes (fusiones) | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |
+| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Fajo de billetes, Biblia, Lámpara mágica, Cuaderno de apuntes (fusiones) | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |, Piñata de estrella
 | Imágenes (Animales) | Huellita, Osito | Oso grizzly rugiendo, Osito mareado, Rasguños de oso |
 | Imágenes (Noticias) | | Escritorio de noticias (va enfrente del personaje) |
 | Imágenes (Dibujos) | Garabato: pollo con ansiedad, Taco feliz con lentes (hecho en Trazo), Dibujo feo: ajolote enojado, Dibujo: ajolote que se cree tiburón, Dibujo: gato pagando la renta | Aguacate kawaii (hecho en Trazo), Dibujo bonito: ajolote enojado, Dibujo: tianguis en la Luna, Dibujo: perro en su primer día de trabajo, Dibujo: ajolote con bigote en la playa |
 | Imágenes (Frutas kawaii, sin boca: sirven para «Marioneta desde una imagen») | Manzana, Naranja, Limón | Fresa, Piña, Uvas, Mora azul, Kiwi, Sandía |
 | Imágenes (Día de Muertos) | | Cempasúchil |
-| Imágenes (Casa; los muebles van detrás de los personajes) | Mesa de comedor (va enfrente), Sillón de dos plazas, Cama, Mesa de centro, Refrigerador, Casita de perro | Cama: cabecera, Cama: cobija, Sillón individual, Librero, Buró con lámpara, Comedor, Ropero, Estufa, Escritorio, Cómoda |, Casita de perro: frente (ponla encima de la casita y mete a alguien por el hueco)
+| Imágenes (Casa; los muebles van detrás de los personajes) | Mesa de comedor (va enfrente), Sillón de dos plazas, Cama, Mesa de centro, Refrigerador, Casita de perro, Silla de madera | Cama: cabecera, Cama: cobija, Sillón individual, Librero, Buró con lámpara, Comedor, Ropero, Estufa, Escritorio, Cómoda |, Casita de perro: frente (ponla encima de la casita y mete a alguien por el hueco)
 | Imágenes (Emociones) | Símbolo de enojo | |
 | Imágenes (Juguetes) | Carrito de juguete | Muñeca, Bloques ABC |
 | Imágenes (Sustos) | Telaraña con araña | Fantasma: señora de vestido azul |
