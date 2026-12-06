@@ -19,7 +19,7 @@ textos que gritan, memes, efectos de sonido, subtítulos, una marioneta de VTube
     e.render('video.mp4')
 
 Los tiempos de zoom, textos, sonidos y voces son del video final (después de los tramos)."""
-import bisect, difflib, glob, json, math, os, subprocess, sys, tempfile
+import bisect, difflib, glob, json, math, os, re, subprocess, sys, tempfile
 import numpy as np
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -130,6 +130,17 @@ def buscar_sonido(nombre, raiz=SONIDOS, memes=False):
     if igual: return os.path.join(raiz, igual[0])  # solo el nombre: 'cuak' → efectos/fails/cuak.mp3
     cerca = difflib.get_close_matches(os.path.basename(nombre), [os.path.splitext(os.path.basename(t))[0] for t in todos], 5, .5)
     raise FileNotFoundError(f'No encontré el sonido «{nombre}». Parecidos: {", ".join(cerca) or "ninguno"} (ver catalogo_sonidos())')
+
+
+_INICIOS = {}
+def _inicio_sonido(ruta, umbral=-40):
+    """Segundos de silencio al principio de un archivo (para que el efecto suene justo cuando se pide)."""
+    if ruta not in _INICIOS:
+        err = subprocess.run(['ffmpeg', '-hide_banner', '-i', ruta, '-af', f'silencedetect=n={umbral}dB:d=0.05', '-f', 'null', '-'],
+                             capture_output=True, text=True).stderr
+        m = re.search(r'silence_start: (-?[0-9.]+)\s.*?silence_end: ([0-9.]+)', err, re.S)
+        _INICIOS[ruta] = float(m.group(2)) if m and float(m.group(1)) <= 0.01 else 0.0
+    return _INICIOS[ruta]
 
 
 def catalogo_sonidos(raiz=SONIDOS, memes=False):
@@ -257,9 +268,11 @@ class Edicion:
         im = leer_imagen(ruta); w = int(self.W * ancho); h = int(im.shape[0] * w / im.shape[1])
         self.imagenes.append(dict(s=cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA), t0=t0, t1=t1, x=x, y=y, anim=anim, rot=rot))
 
-    def sonido(self, nombre, t, vol=1.0, memes=False):
-        """Efecto de sonido del repo Marionetas ('golpes/golpe', 'fails/cuak'…) o un archivo."""
-        self.sfx.append((t, buscar_sonido(nombre, self.sonidos, memes), vol))
+    def sonido(self, nombre, t, vol=1.0, memes=False, dur=None, desde=None):
+        """Efecto de sonido del repo Marionetas ('golpes/golpe', 'fails/cuak'…) o un archivo.
+        Se salta el silencio del principio (suena justo en t); dur lo corta con desvanecido; desde fija dónde empieza el archivo."""
+        r = buscar_sonido(nombre, self.sonidos, memes)
+        self.sfx.append((t, r, vol, _inicio_sonido(r) if desde is None else desde, dur))
 
     def musica(self, nombre=None, estilo='tonta', vol=.16):
         """Música de fondo para todo el video (baja sola cuando hablan): un archivo de sonidos/musica/ o hecha con código."""
@@ -310,13 +323,16 @@ class Edicion:
         if self.region:
             x, y, w, h = self.region; crop = f'crop={int(w * sw)}:{int(h * sh)}:{int(x * sw)}:{int(y * sh)},'; sw, sh = int(w * sw), int(h * sh)
         relleno = self.relleno or ('recorte' if abs(math.log((sw / sh) / (W / H))) < .2 else 'desenfoque')
-        fl = []
+        fl, ent = [], []
+        # cada parte se lee como entrada aparte (-ss/-t): con muchas partes de un mismo video, ffmpeg ya no junta cuadros en memoria
         for i, t in enumerate(self.tramos):
             if t['vel'] == 0:
-                fl.append(f"[0:v]trim=start={t['s0']}:duration=0.2,setpts=PTS-STARTPTS,fps={F},trim=end_frame=1,"
+                ent += ['-ss', f"{t['s0']:.3f}", '-t', '0.3', '-i', self.fuente]
+                fl.append(f"[{i}:v]setpts=PTS-STARTPTS,fps={F},trim=end_frame=1,"
                           f"tpad=stop_mode=clone:stop_duration={max(0, t['dur'] - 1 / F):.3f}[c{i}]")
             else:
-                fl.append(f"[0:v]trim=start={t['s0']}:end={t['s1']},setpts=(PTS-STARTPTS)/{t['vel']},fps={F}[c{i}]")
+                ent += ['-ss', f"{t['s0']:.3f}", '-t', f"{t['s1'] - t['s0']:.3f}", '-i', self.fuente]
+                fl.append(f"[{i}:v]setpts=(PTS-STARTPTS)/{t['vel']},fps={F}[c{i}]")
         n = len(self.tramos)
         fl.append(''.join(f'[c{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=0,{crop}setsar=1[cat]')
         extra = max(0, total - self.dur_tramos()) + .2
@@ -328,7 +344,7 @@ class Edicion:
                       f'[bg][fg]overlay=(W-w)/2:(H-h)/2[fit]')
         fl.append(f'[fit]fps={F},tpad=stop_mode=clone:stop_duration={extra:.3f},trim=duration={total:.3f},format=yuv420p[out]')
         base = os.path.join(self.tmp, 'base.mp4')
-        _ff('-i', self.fuente, '-filter_complex', ';'.join(fl), '-map', '[out]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', base)
+        _ff(*ent, '-filter_complex', ';'.join(fl), '-map', '[out]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', base)
         juego = None
         if _tiene_audio(self.fuente) and self.vol_juego > 0:
             fa = []
@@ -507,9 +523,11 @@ class Edicion:
             if nv: duck('[m0]', '[sc2]', 'm1'); mix.append('[m1]')
             else: mix.append('[m0]')
         elif nv: fl.append('[sc2]anullsink')
-        for i, (t, r, v) in enumerate(self.sfx):
+        for i, (t, r, v, s0, d) in enumerate(self.sfx):
             k = entrada(r)
-            fl.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,volume={v},adelay={int(t * 1000)}:all=1[s{i}]'); mix.append(f'[s{i}]')
+            corte = f'atrim=start={s0:.3f}' + (f':duration={d:.3f}' if d else '') + ',asetpts=PTS-STARTPTS,'
+            fade = f'afade=t=out:st={max(0, d - .25):.3f}:d=0.25,' if d else ''
+            fl.append(f'[{k}:a]{corte}aresample=48000,aformat=channel_layouts=stereo,{fade}volume={v},adelay={int(t * 1000)}:all=1[s{i}]'); mix.append(f'[s{i}]')
         if not mix: return None
         fl.append(''.join(mix) + f'amix=inputs={len(mix)}:normalize=0:dropout_transition=0,atrim=duration={total:.3f},alimiter=limit=0.95[o]')
         salida = os.path.join(self.tmp, 'mezcla.wav')
