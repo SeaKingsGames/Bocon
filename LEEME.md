@@ -124,13 +124,13 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 
 | Recurso | Gratis | Pro ✦ |
 |---|---|---|
-| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Patio militar, Salón de clases, Iglesia, Templo místico, Puertas del cielo, Fachada de noche, Fachada de noche (puerta cerrada), Banco (cajas), Oficina | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |, Salón de gala
+| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Patio militar, Salón de clases, Iglesia, Templo místico, Puertas del cielo, Fachada de noche, Fachada de noche (puerta cerrada), Banco (cajas), Oficina, Panteón | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |, Salón de gala
 | Marionetas listas (Frutas) | Plátano, Fresa, Naranja | Piña, Sandía, Aguacate, Uvas, Mango, Coco |
 | Ojos listos | Brillantes, Puntitos, Caricatura, Con color, Con pestañas | Anime, De gato, Clásicos, Pantalla, Botones |
 | Imágenes (Súper) | Queso en bolsa, Papitas | Carne en plástico, Pan en bolsa, ¡Sin bolsa! |
 | Imágenes (Música) | Grabadora (apagada), Grabadora (sonando) | |
 | Imágenes (Redes) | Letrero «Link en mi perfil», Like y compartir, Palomita (sí), Tache (no) | Multitud festejando, Barra de carga atorada en 1 % |
-| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Fajo de billetes, Biblia, Lámpara mágica, Cuaderno de apuntes (fusiones), Mostrador de banco (va enfrente), Exhibidor de cartón, Escritorio de oficina (va enfrente) | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |, Piñata de estrella
+| Imágenes (Cosas) | Vela, Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Fajo de billetes, Biblia, Lámpara mágica, Cuaderno de apuntes (fusiones), Mostrador de banco (va enfrente), Exhibidor de cartón, Escritorio de oficina (va enfrente), Lápida | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado) |, Piñata de estrella
 | Imágenes (Animales) | Huellita, Osito | Oso grizzly rugiendo, Osito mareado, Rasguños de oso |
 | Imágenes (Noticias) | | Escritorio de noticias (va enfrente del personaje) |
 | Imágenes (Dibujos) | Garabato: pollo con ansiedad, Taco feliz con lentes (hecho en Trazo), Dibujo feo: ajolote enojado, Dibujo: ajolote que se cree tiburón, Dibujo: gato pagando la renta | Aguacate kawaii (hecho en Trazo), Dibujo bonito: ajolote enojado, Dibujo: tianguis en la Luna, Dibujo: perro en su primer día de trabajo, Dibujo: ajolote con bigote en la playa |
