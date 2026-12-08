@@ -149,8 +149,8 @@ class Bocon:
                            {'b': b64, 't': mimetypes.guess_type(k_o_ruta)[0] or 'image/png', 'n': os.path.basename(k_o_ruta)})
         return self.js("await useRecFondo(arg);refreshAll();", k_o_ruta)
 
-    def imagen(self, ruta, t0, t1, x=.5, y=.4, escala=1, ent='pop', anim='ninguna', **extra):
-        """Imagen propia en escena (PNG/WebP/SVG). Regresa el id de la imagen."""
+    def imagen(self, ruta, t0, t1, x=.5, y=.4, escala=1, ent='corte', anim='ninguna', **extra):
+        """Imagen propia en escena (PNG/WebP/SVG). Regresa el id de la imagen. Sale de golpe; ent='pop' para el rebotito."""
         b64 = base64.b64encode(open(ruta, 'rb').read()).decode()
         return self.js("""const o=arg,r=await fetch('data:'+o.t+';base64,'+o.b),id=await addAsset(await r.blob(),o.n);addMedia(id,'img');
             const p=newProp('img',Object.assign({aid:id,name:o.n,x:o.x,y:o.y,scale:o.s,t0:o.t0,t1:o.t1,ent:o.e,anim:o.a},o.x2));

@@ -2225,7 +2225,7 @@ function newScene(o){return Object.assign({id:'sc'+uid(),name:'Escena '+(S.scene
 function newChar(tpl,o){const T=TPL[tpl];return Object.assign({id:'c'+uid(),name:T?T.label:'Mi marioneta',tpl,hue:T?T.hue:0,x:.5,y:.5,scale:1,rot:0,op:1,flip:false,seed:Math.floor(Math.random()*1e6),exprs:[],poses:[],moves:[],clips:[],puppet:tpl==='png'?newPuppet():null,hidden:false,locked:false,muted:false,fold:false,feet:true,mstyle:'caricatura',lip:'',parent:null,off:null,ontop:false,acc:[],look:'auto'},o||{});}
 const isBoca=o=>!!(o&&o.tpl==='boca');
 function newProp(kind,o){
-  const base={id:'p'+uid(),kind,name:'Imagen',x:.5,y:.4,scale:1,rot:0,op:1,flip:false,layer:'frente',t0:0,t1:6,ent:'pop',anim:'ninguna',moves:[],hidden:false,locked:false,fold:false};
+  const base={id:'p'+uid(),kind,name:'Imagen',x:.5,y:.4,scale:1,rot:0,op:1,flip:false,layer:'frente',t0:0,t1:6,ent:'corte',anim:'ninguna',moves:[],hidden:false,locked:false,fold:false};
   if(kind==='texto') Object.assign(base,{name:'Texto',text:'Texto',font:'Onest',weight:700,color:'#ffffff',stroke:'#1b2a33',strokeW:.14,box:'',boxOp:.7,upper:false,wrap:9,ent:'pop'});
   if(kind==='fx') Object.assign(base,{name:'Efecto',fx:'confeti',amount:1,speed:1,spread:.35,color:'',ent:'fade',x:.5,y:.45});
   if(kind==='subs') Object.assign(base,{name:'Subtítulos',text:'',words:[],sstyle:'tiktok',font:'Onest',weight:800,upper:true,color:'#ffffff',hl:'#ffe14d',stroke:'#000000',strokeW:.2,n:3,wrap:7.6,spcol:false,ent:'corte',y:.84});
@@ -4656,8 +4656,8 @@ const ACTIONS={
     keys:[{t:0},{t:.4,B:[.08,-.9],head:6,gaze:[.4,-.6]},{t:.5,B:[.04,-.88],head:6,gaze:[.4,-.6]},{t:.7,B:[.14,-.92],head:6,gaze:[.4,-.6]},{t:.9,B:[.04,-.88],head:6,gaze:[.4,-.6]}]},
   comer:{label:'Comer',dur:3,loop:[.4,1.6],front:'B',thumb:.75,hold:[{side:'B',item:'hamburguesa',alt:['hamburguesa','pastel','paleta','taza','pizza','helado']}],
     keys:[{t:0},{t:.4,B:[-.5,.18],gaze:[.2,.6]},{t:.75,B:[-.66,-.6],head:-3},{t:1,B:[-.66,-.58],head:-3},{t:1.3,B:[-.5,.18],gaze:[.2,.6]},{t:1.6,B:[-.5,.18],gaze:[.2,.6]}]},
-  beber:{label:'Beber',dur:3,loop:[.4,1.8],front:'B',thumb:.85,hold:[{side:'B',item:'taza',alt:['taza','lata','celular']}],
-    keys:[{t:0},{t:.4,B:[-.5,.18]},{t:.8,B:[-.64,-.6],head:-6,irB:-35},{t:1.2,B:[-.64,-.6],head:-6,irB:-35},{t:1.55,B:[-.5,.18]},{t:1.8,B:[-.5,.18]}]},
+  beber:{label:'Beber',dur:3.2,loop:[.4,3],front:'B',thumb:.85,hold:[{side:'B',item:'taza',alt:['taza','lata','celular'],fx:true}],
+    keys:[{t:0},{t:.4,B:[-.5,.18]},{t:.8,B:[-.64,-.6],head:-6,irB:-35},{t:1.3,B:[-.64,-.6],head:-6,irB:-35},{t:1.65,B:[-.5,.18]},{t:3,B:[-.5,.18]}]},
   arribaDer:{label:'Señalar arriba (der.)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
     keys:[{t:0},{t:.22,B:{a:[138,-6]},head:-4,gaze:[.55,-.85],e:'out'},{t:.5,B:{a:[133,-2]},head:-3,gaze:[.55,-.85]},{t:.95,B:{a:[138,-7]},head:-4,gaze:[.55,-.85]},{t:1.4,B:{a:[133,-2]},head:-3,gaze:[.55,-.85]}]},
   arribaIzq:{label:'Señalar arriba (izq.)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
@@ -4747,7 +4747,7 @@ function actState(def,lt,b){
     if(th&&th.side===h.side&&lt>=th.t&&lt<back) continue;
     if(lt<(h.from||0)||(h.to!=null&&lt>=h.to&&!(th&&th.side===h.side))) continue;
     const k=itemFor(def,h,b),d=ACC[k];if(!d) continue;
-    hold.push({id:'_h'+h.side,k,at:h.side==='A'?'manoA':'manoB',x:h.x||0,y:h.y||0,s:(d.s||1)*(h.s||1)*(b&&b.is||1),r:ir[h.side]||0,fx:false,col:h.col||'',back:false,follow:false,cr:true});
+    hold.push({id:'_h'+h.side,k,at:h.side==='A'?'manoA':'manoB',x:h.x||0,y:h.y||0,s:(d.s||1)*(h.s||1)*(b&&b.is||1),r:ir[h.side]||0,fx:!!h.fx,col:h.col||'',back:false,follow:false,cr:true});
   }
   return {arms,lean:L(k0.lean,k1.lean),head:L(k0.head,k1.head),gaze,hold,ir,bx:L(k0.bx,k1.bx),by:L(k0.by,k1.by),sq:L(k0.sq,k1.sq),ex:ck.ex||'',exFrom:fromEx||'',exK:clamp((T-ck.t)/.15,0,1),T};
 }
