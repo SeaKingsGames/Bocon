@@ -136,7 +136,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Dibujos) | Garabato: pollo con ansiedad, Taco feliz con lentes (hecho en Trazo), Dibujo feo: ajolote enojado, Dibujo: ajolote que se cree tiburón, Dibujo: gato pagando la renta | Aguacate kawaii (hecho en Trazo), Dibujo bonito: ajolote enojado, Dibujo: tianguis en la Luna, Dibujo: perro en su primer día de trabajo, Dibujo: ajolote con bigote en la playa |
 | Imágenes (Frutas kawaii, sin boca: sirven para «Marioneta desde una imagen») | Manzana, Naranja, Limón | Fresa, Piña, Uvas, Mora azul, Kiwi, Sandía |
 | Imágenes (Día de Muertos) | | Cempasúchil |
-| Imágenes (Casa; los muebles van detrás de los personajes) | Mesa de comedor (va enfrente), Sillón de dos plazas, Cama, Mesa de centro, Refrigerador, Casita de perro, Silla de madera | Cama: cabecera, Cama: cobija, Sillón individual, Librero, Buró con lámpara, Comedor, Ropero, Estufa, Escritorio, Cómoda |, Casita de perro: frente (ponla encima de la casita y mete a alguien por el hueco)
+| Imágenes (Casa; los muebles van detrás de los personajes) | Mesa de comedor (va enfrente), Sillón de dos plazas, Cama, Mesa de centro, Refrigerador, Casita de perro, Silla de madera | Cama: cabecera, Cama: cobija, Sillón individual, Sillón floreado de mamá (con carpetitas), Librero, Buró con lámpara, Comedor, Ropero, Estufa, Escritorio, Cómoda, Casita de perro: frente (ponla encima de la casita y mete a alguien por el hueco) |
 | Imágenes (Emociones) | Símbolo de enojo | |
 | Imágenes (Juguetes) | Carrito de juguete | Muñeca, Bloques ABC |
 | Imágenes (Sustos) | Telaraña con araña | Fantasma: señora de vestido azul |
