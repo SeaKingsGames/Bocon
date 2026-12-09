@@ -84,6 +84,7 @@ def sprite_texto(texto, estilo='grito', ancho_max=900, tam=None, color=None, con
     lineas.append(ln)
     t = '\n'.join(lineas)
     x0, y0, x1, y1 = d0.multiline_textbbox((0, 0), t, font=f, stroke_width=sw, align='center', spacing=px * .08)
+    x0, y0, x1, y1 = math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1)  # con varios renglones salen decimales
     im = Image.new('RGBA', (x1 - x0 + 8, y1 - y0 + 8), (0, 0, 0, 0))
     ImageDraw.Draw(im).multiline_text((4 - x0, 4 - y0), t, font=f, fill=color or col, stroke_width=sw,
                                       stroke_fill=contorno or borde, align='center', spacing=px * .08)
