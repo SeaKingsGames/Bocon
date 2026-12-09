@@ -124,7 +124,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 
 | Recurso | Gratis | Pro ✦ |
 |---|---|---|
-| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Patio militar, Salón de clases, Iglesia, Templo místico, Puertas del cielo, Fachada de noche, Fachada de noche (puerta cerrada), Banco (cajas), Oficina, Panteón | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |, Salón de gala
+| Fondos | Súper (pasillo), Sala de servidores, Sala de noche, Recámara de noche, Sala de día, Celda de cárcel, Cocina, Casita (cuarto turquesa), Calle de la colonia, Postal (corazones), Patio militar, Salón de clases, Iglesia, Templo místico, Puertas del cielo, Fachada de noche, Fachada de noche (puerta cerrada), Banco (cajas), Oficina, Panteón | Cuarto de madrugada, Tier list, Puerta de la recámara, Mictlán, Estudio de noticias |, Salón de gala
 | Marionetas listas (Frutas) | Plátano, Fresa, Naranja | Piña, Sandía, Aguacate, Uvas, Mango, Coco |
 | Ojos listos | Brillantes, Puntitos, Caricatura, Con color, Con pestañas | Anime, De gato, Clásicos, Pantalla, Botones |
 | Imágenes (Súper) | Queso en bolsa, Papitas | Carne en plástico, Pan en bolsa, ¡Sin bolsa! |
