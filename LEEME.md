@@ -148,8 +148,8 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Stickers) | Corona, Letrero GO, Trébol | Trébol de 4 hojas, Llave, Llave dorada, Macarons, Globo aerostático, Cohete, Uvas, Cerezas, Hoja, Letrero DANGER |
 | Imágenes (Aparatos) | Lavadora, Televisión, Computadora, Tele de bulbos | Secadora, Aspiradora, Aspiradora robot, Plancha y burro, Vaporizador de ropa, Pantalla curva, Laptop, Control de consola, Lentes de realidad virtual, Bocina, Radio, Consola retro con control |
 | Estilos de texto | Noticiero (cintillo rojo) | |
-| Ropa | Mandil de mamá | Uniforme naranja, Tubos para el pelo, Sotana de padre (cuello blanco y crucecita) |
-| En la mano | Biblia, Escoba | Fajo de billetes |
+| Ropa | Mandil de mamá, Vestido (de bolitas con moño) | Uniforme naranja, Tubos para el pelo, Sotana de padre (cuello blanco y crucecita) |
+| En la mano | Biblia, Escoba, Chancla (para aventar con «Lanzar en arco») | Fajo de billetes |
 | Gestos | Harto, Desvelado, Serio (voz de papá), Aliviado, Malvado (mirada que da miedo), Carcajada (muerto de risa), Llorando de risa (XD), Aguantándose la risa | Silencio incómodo, Incrédulo, Sintiendo la canción, Inocente (yo no fui), Apenado (¡qué bruto!) |
 | Acciones | Señalar arriba (der. e izq.), Presionar botón, Cabeceando (sueño), ¡Se me olvidó! (manos a la cabeza), Reírse a carcajadas, Aguantarse la risa (mano en la boca), Macarena, Floss (hilo dental), Barrer (con escoba) | Explicar (una mano), Explicar (dos manos), ¿Es en serio?, Balancearse con la música, Regañar (dedo), Secarse la frente, Persignarse, ¡Qué bruto! (palmada en la frente), Tirarse al piso (acostado), Risa histérica (dándose en la pierna), Revolcarse de risa (en el piso), Orejitas de conejo, Caballito |
 | Adornos de los gestos | Ojeras | |
