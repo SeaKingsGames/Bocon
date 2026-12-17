@@ -146,7 +146,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Efectos cartoon) | Destello de golpe, Rayo, Explosión, Gotas de agua | Espiral de mareo, Fuego verde, Nube de humo, Corazón brillante, Nube de lluvia, Bomba, Bola de fuego, Brillitos, Burbujas, Pantalla congelada (vertical y horizontal: escarcha en las orillas y carámbanos; ponla a pantalla completa), Humo mágico azul |
 | Imágenes (Cielo y clima) | Sol, Nube, Luna | Arcoíris, Nube de tormenta, Lluvia de corazones, Tornado, Estrella fugaz, Estrellita, Planeta Tierra |
 | Imágenes (Stickers) | Corona, Letrero GO, Trébol | Trébol de 4 hojas, Llave, Llave dorada, Macarons, Globo aerostático, Cohete, Uvas, Cerezas, Hoja, Letrero DANGER |
-| Imágenes (Aparatos) | Lavadora, Televisión, Computadora, Tele de bulbos | Secadora, Aspiradora, Aspiradora robot, Plancha y burro, Vaporizador de ropa, Pantalla curva, Laptop, Control de consola, Lentes de realidad virtual, Bocina, Radio, Consola retro con control |
+| Imágenes (Aparatos) | Lavadora, Televisión, Computadora, Tele de bulbos, Audífonos inalámbricos, Audífonos enredados | Secadora, Aspiradora, Aspiradora robot, Plancha y burro, Vaporizador de ropa, Pantalla curva, Laptop, Control de consola, Lentes de realidad virtual, Bocina, Radio, Consola retro con control |
 | Estilos de texto | Noticiero (cintillo rojo) | |
 | Ropa | Mandil de mamá, Vestido (de bolitas con moño) | Uniforme naranja, Tubos para el pelo, Sotana de padre (cuello blanco y crucecita) |
 | En la mano | Biblia, Escoba, Chancla (para aventar con «Lanzar en arco») | Fajo de billetes |
