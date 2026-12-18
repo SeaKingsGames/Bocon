@@ -130,6 +130,7 @@ Fondos, imágenes, marionetas, ojos, ropa, gestos, acciones y sonidos que vienen
 | Imágenes (Súper) | Queso en bolsa, Papitas | Carne en plástico, Pan en bolsa, ¡Sin bolsa! |
 | Imágenes (Música) | Grabadora (apagada), Grabadora (sonando) | |
 | Imágenes (Redes) | Letrero «Link en mi perfil», Like y compartir, Seguir, Campanita (suscribirse), Comentar, Galería (foto), Like (corazón), Palomita (sí), Tache (no) | Multitud festejando, Barra de carga atorada en 1 % |
+| Imágenes (Personajes) |  | El Tiempo (entidad con reloj), con boca abierta, manecillas para girar y mano |
 | Imágenes (Cosas) | Vela, Incienso con humito, Pantalla de turnos, Ticket de turno, Silla de espera, Caja del súper (va enfrente), Control de videojuego, Calendario (ponle la fecha con texto), Mazo de juez, Contrato (firma aquí), Cartel de exposición, Fajo de billetes, Biblia, Lámpara mágica, Cuaderno de apuntes (fusiones), Mostrador de banco (va enfrente), Exhibidor de cartón, Escritorio de oficina (va enfrente), Lápida, Cerebro, Bandera tricolor, Muela, Urna de votos, Matraz, Cristal, Átomo | Polilla (no hay nada), Cuchillo clavado (pégalo al personaje y lo sigue aunque esté acostado), Piñata de estrella, Chancla |
 | Imágenes (Animales) | Huellita, Osito | Oso grizzly rugiendo, Osito mareado, Rasguños de oso |
 | Imágenes (Noticias) | | Escritorio de noticias (va enfrente del personaje) |
