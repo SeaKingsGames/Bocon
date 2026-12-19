@@ -1634,7 +1634,7 @@ const PGROUPS=['cuerpo','cabeza','ojos','cejas','boca','extra','encima','detras'
 const GROUP_LABEL={cuerpo:'Cuerpo',cabeza:'Cabeza',ojos:'Ojos (abiertos, cerrados y de gestos)',cejas:'Cejas (todas)',boca:'Bocas (todas se mueven juntas)',extra:'Extras de gestos',encima:'Encima',detras:'Detrás de la cabeza',cola:'Cola',bocaVec:'Boca lista',ojosVec:'Ojos listos',brazos:'Brazos (los cuatro juntos)',pies:'Pies (los dos juntos)'};
 const MFB={Neutral:['M'],M:['Neutral'],Aa:['Uh','D','Oh'],D:['Ee','Aa','Uh'],Ee:['D','S','Aa'],F:['M','Neutral'],L:['D','Aa','Uh'],Oh:['W-Oo','Uh','Aa'],R:['Oh','W-Oo','Uh'],S:['Ee','D'],Uh:['Aa','Oh','D'],'W-Oo':['Oh','Uh']};
 const SECTIONS=[
-  {title:'Base',note:'La cabeza y lo que va encima giran desde el cuello; el cuerpo se queda quieto. Si tu cabeza ya trae los ojos dibujados, no subas Ojos: sube la cabeza de cada gesto en su sección.',slots:[['cuerpo','Cuerpo','Torso y brazos; va hasta atrás'],['cabeza','Cabeza','Sin boca; con o sin ojos'],['cabezaCerrada','Cabeza parpadeando','Opcional: la misma cabeza con los ojos cerrados'],['encima','Encima','Opcional: pelo, gorra o lentes sobre la cara'],['detras','Detrás de la cabeza','Opcional: pelo largo u orejas; va detrás de todo y gira con la cabeza'],['cola','Cola','Opcional: cola, caparazón o alas; va detrás del cuerpo y no gira con la cabeza']]},
+  {title:'Base',note:'La cabeza y lo que va encima giran desde el cuello; el cuerpo se queda quieto. Si tu cabeza ya trae los ojos dibujados, no subas Ojos: sube la cabeza de cada gesto en su sección.',slots:[['cuerpo','Cuerpo','Torso y brazos; va hasta atrás'],['cabeza','Cabeza','Sin boca; con o sin ojos'],['ladoA','Lado derecho de la cabeza','Opcional: la oreja o las branquias de ese lado, sin la cabeza. Al voltear se van para atrás'],['ladoB','Lado izquierdo de la cabeza','Opcional: igual, del otro lado'],['cachetes','Cachetes','Opcional: chapitas o pecas, sin la cabeza; al voltear se recorren con la cara'],['cabezaCerrada','Cabeza parpadeando','Opcional: la misma cabeza con los ojos cerrados'],['encima','Encima','Opcional: pelo, gorra o lentes sobre la cara'],['detras','Detrás de la cabeza','Opcional: pelo largo u orejas; va detrás de todo y gira con la cabeza'],['cola','Cola','Opcional: cola, caparazón o alas; va detrás del cuerpo y no gira con la cabeza']]},
   {title:'Ojos y cejas',vojos:true,slots:[['ojos','Ojos abiertos','Los dos ojos juntos'],['pupilas','Pupilas','Opcional: se mueven para mirar al que habla'],['ojosCerrados','Ojos cerrados','Para el parpadeo automático'],['cejas','Cejas','Opcional; suben un poco al hablar']]},
   {title:'Brazos y pies',note:'Opcional. Dibuja los brazos colgando (en reposo). Con el brazo completo basta; si separas el antebrazo, se dobla en el codo. Derecho e izquierdo son los del personaje, como si te viera de frente. Mueve los círculos rojos al hombro y al codo. Los pies dan pasitos solos al caminar o correr.',arms:true,slots:[['brazoA','Brazo derecho','El que ves a la izquierda: del hombro al codo, o completo'],['antebrazoA','Antebrazo derecho','Opcional: del codo a la mano'],['brazoB','Brazo izquierdo','El que ves a la derecha: del hombro al codo, o completo'],['antebrazoB','Antebrazo izquierdo','Opcional: del codo a la mano'],['pieA','Pie derecho','El que ves a la izquierda, con su pierna si tiene'],['pieB','Pie izquierdo','El que ves a la derecha, con su pierna si tiene']]},
   {title:'Bocas para el lip-sync',mouth:true,note:'Con 3 bocas ya funciona (Neutral, Aa y Oh). Las vacías usan la más parecida.',slots:['Neutral','M','Aa','D','Ee','F','L','Oh','R','S','Uh','W-Oo'].map(v=>['boca:'+v,v,'Suena como: '+VIS_HINT[v]])},
@@ -1650,53 +1650,118 @@ function fill(c,col){c.fillStyle=col;c.fill();}
 function stroke(c,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.stroke();}
 
 // ===== Plantillas de personaje (dibujo procedural) =====
+// ===== Giro: de frente, de 3/4 y de perfil =====
+// vista: -1 = de perfil hacia la izquierda de la pantalla, -.5 = 3/4, 0 = de frente, .5 = 3/4 a la derecha, 1 = de perfil a la derecha.
+// Las 4 marionetas de Bocón giran de verdad: cada rasgo se mueve sobre la cabeza y el cuerpo como sobre una bola (el robot, como caja).
+// Las PNG giran en 2.5D: ojos, cejas y boca se recorren y se angostan, la cabeza se angosta tantito
+// y lo que va a los lados de la cabeza (piezas ladoA y ladoB: orejas, branquias) se va para atrás.
+let TW=null;
+function twSet(yl,maxA){if(!yl){TW=null;return;}const th=clamp(yl,-1,1)*Math.PI/2*(maxA||1);TW={th,c:Math.cos(th),s:Math.sin(th)};}
+const twP=(x,z)=>TW?[x*TW.c+z*TW.s,z*TW.c-x*TW.s]:[x,z];
+// ancho que se ve de algo redondo cuyo fondo es d veces su ancho
+const twW=d=>TW?Math.sqrt(TW.c*TW.c+d*d*TW.s*TW.s):1;
+// hacia dónde queda "afuera" para un brazo, pie o pieza del lado side: de frente es su lado; de perfil, hacia donde mira
+const twF=side=>TW?clamp(side*TW.c+TW.s,-1,1):side;
+// rasgo pegado al frente de algo redondo (medio ancho R, medio fondo D) o plano (flat: la pantalla del robot)
+function twS(x,R,D,flat){
+  if(!TW) return {x,k:1,z:1};D=D==null?R:D;
+  if(flat) return {x:x*TW.c+D*TW.s,k:TW.c,z:TW.c};
+  const X=clamp(x/R,-1,1),Z=Math.sqrt(1-X*X),nz=(Z/D)*TW.c-(X/R)*TW.s,nn=Math.hypot(X/R,Z/D)||1;
+  return {x:R*X*TW.c+D*Z*TW.s,k:Math.max(0,nz/nn),z:nz/nn};
+}
+// dibuja fn con lo que está en x llevado a su lugar girado y angostado. o: {min: ancho mínimo, back: dibujarlo aunque quede atrás, D, flat}
+function twDo(c,x,R,fn,o){
+  if(!TW){fn();return;}o=o||{};const q=twS(x,R,o.D,o.flat);
+  if(q.z<=-.02&&!o.back) return;const k=Math.max(o.min||0,q.k);if(k<=.015) return;
+  c.save();c.translate(q.x,0);c.scale(k,1);c.translate(-x,0);fn();c.restore();
+}
+// hacia dónde mira en el instante t (sin suavizar): la pose con vista, caminando (de perfil hacia donde va),
+// mirando a alguien (de 3/4 hacia él) o la vista fija del personaje
+const WALK_EASES={caminando:1,corriendo:1,brincos:1,tambaleando:1};
+function yawTarget(ch,t){
+  if(ch.poses&&ch.poses.length){const st=laneState(ch.poses,t,'p','',ch);if(st.b&&st.b.vista!=null&&st.b.vista!=='') return +st.b.vista;}
+  const g=ch.giro||'auto',y=+(ch.vista||0);
+  if(g!=='no'&&ch.moves&&ch.moves.length){
+    const m=ch.moves.find(m=>t>=m.t0&&t<m.t1);
+    if(m){const a=placeAt(ch,Math.max(m.t0,t-.08)),b=placeAt(ch,Math.min(m.t1,t+.08)),dx=b.x-a.x;if(Math.abs(dx)>.002) return Math.sign(dx)*(WALK_EASES[m.ease]?1:.5);}
+  }
+  if(g==='auto'&&!y){const T=lookTarget(ch,t,sceneOf(ch));if(T){const a=placeAt(ch,t),b=isProp(T)||isBoca(T)?objCenter(T,t):placeAt(T,t);if(Math.abs(b.x-a.x)>.03) return (b.x>a.x?1:-1)*(ch.tpl==='png'?.4:.5);}}
+  return y;
+}
+// suavizado: promedio del último cuarto de segundo (cambia de vista girando, no de golpe)
+function yawAt(ch,t){
+  if(ch._live||isBoca(ch)) return 0;let s=0;
+  for(let i=0;i<6;i++) s+=yawTarget(ch,t-i*.05);
+  s/=6;return Math.abs(s)<.004?0:s;
+}
+// costado de una caja (medio ancho Wh, medio fondo Dh) que se ve al girar: [x0, x1]
+function twBoxSide(Wh,Dh){const C=TW.c,S=TW.s;const a=S>0?-Wh*C-Dh*S:Wh*C+Dh*S,b=S>0?-Wh*C+Dh*S:Wh*C-Dh*S;return [Math.min(a,b),Math.max(a,b)];}
+const VISTAS=[['','De frente'],['.5','3/4 a la derecha'],['-.5','3/4 a la izquierda'],['1','De perfil a la derecha'],['-1','De perfil a la izquierda']];
+// accesorios de la cabeza: los de la cara (lentes, bigote) se van con la cara; los de arriba (sombreros) casi no se mueven
+function accHeadTW(c,list,F,lw,T,u){
+  if(!list||!list.length) return;if(!TW){accDraw(c,list,F,0,lw);return;}
+  const f=T.face,HR=(f.hr||1.05)*u,HD=(f.hd||f.hr||1.05)*u,fc=a=>a.at==='ojos'||a.at==='cara',face=list.filter(fc),top=list.filter(a=>!fc(a));
+  if(top.length){c.save();c.translate(TW.s*.2*HD,0);c.scale(Math.max(.8,twW(.9)),1);accDraw(c,top,F,0,lw);c.restore();}
+  if(face.length) twDo(c,0,HR,()=>accDraw(c,face,F,0,lw),{min:.35,D:HD,flat:f.flat});
+}
 const TPL={
   ajolote:{label:'Ajolote',hue:335,baseSmile:.3,
-    face:{kind:'beady',eyeX:.56,eyeY:-.12,r:.13,mx:0,my:.33,mw:.46,mh:.55,lw:.045,brows:true},
+    face:{kind:'beady',eyeX:.56,eyeY:-.12,r:.13,mx:0,my:.33,mw:.46,mh:.55,lw:.045,brows:true,hr:1.15,hd:1},
     pal:h=>({skin:hsl(h,70,80),line:hsl(h,35,26),gill:hsl(h+8,72,64),gillDark:hsl(h+8,50,46),belly:hsl(h,85,90),lid:hsl(h,70,80),cheek:hsl(h+10,90,62,.55),mouthBg:hsl(h,70,80)}),
-    body(c,u,p){ell(c,0,1.45*u,1.05*u,.8*u);fill(c,p.skin);stroke(c,p.line,.045*u);ell(c,0,1.6*u,.6*u,.55*u);fill(c,p.belly);},
+    body(c,u,p){ell(c,0,1.45*u,1.05*u*twW(.85),.8*u);fill(c,p.skin);stroke(c,p.line,.045*u);twDo(c,0,1.05*u,()=>{ell(c,0,1.6*u,.6*u,.55*u);fill(c,p.belly);},{min:.3,D:.9*u});},
     head(c,u,p,po){
-      const P=po&&po.phys,tt=po&&po.t||0;
-      for(const s of [-1,1]) for(let k=0;k<3;k++){
-        const ang=[-.75,-.18,.38][k], len=[.6,.7,.58][k]*u;
-        c.save();c.translate(s*.86*u,(-.4+k*.3)*u);c.scale(s,1);c.rotate(ang+gillD(P,tt,s,k));
+      const P=po&&po.phys,tt=po&&po.t||0,HR=1.15*u,HD=1*u;
+      // branquias: al voltear, las del otro lado se van atrás de la cabeza y las de este lado se ven de lado, hacia atrás
+      const gill=(s,k)=>{
+        const ang=[-.75,-.18,.38][k],len=[.6,.7,.58][k]*u,y=(-.4+k*.3)*u;let x=s*.86*u,sx=s;
+        if(TW){x=twP(s*.86*u,-.3*u)[0];const d=s*.94*TW.c-.45*TW.s;sx=Math.abs(d)<.55?(Math.sign(d)||s)*.58:d/.94;}
+        c.save();c.translate(x,y);c.scale(sx,1);c.rotate(ang+gillD(P,tt,s,k));
         ell(c,len*.5,0,len*.5,.13*u);fill(c,p.gill);stroke(c,p.gillDark,.03*u);
-        c.beginPath();for(let i=1;i<5;i++){const x=len*i/5;c.moveTo(x,-.1*u);c.lineTo(x+.07*u,-.2*u);c.moveTo(x,.1*u);c.lineTo(x+.07*u,.2*u);}
+        c.beginPath();for(let i=1;i<5;i++){const xx=len*i/5;c.moveTo(xx,-.1*u);c.lineTo(xx+.07*u,-.2*u);c.moveTo(xx,.1*u);c.lineTo(xx+.07*u,.2*u);}
         stroke(c,p.gillDark,.03*u);c.restore();
-      }
-      ell(c,0,0,1.15*u,.88*u);fill(c,p.skin);stroke(c,p.line,.045*u);
-      c.fillStyle=p.gill;for(const [x,y] of [[-.3,-.6],[-.17,-.68],[.26,-.64]]){ell(c,x*u,y*u,.035*u,.035*u);c.fill();}
+      },front=s=>!!TW&&twP(s*.86*u,-.3*u)[1]>.4*u;
+      for(const s of [-1,1]) if(!front(s)) for(let k=0;k<3;k++) gill(s,k);
+      ell(c,0,0,HR*twW(.87),.88*u);fill(c,p.skin);stroke(c,p.line,.045*u);
+      c.fillStyle=p.gill;for(const [x,y] of [[-.3,-.6],[-.17,-.68],[.26,-.64]]) twDo(c,x*u,HR,()=>{ell(c,x*u,y*u,.035*u,.035*u);c.fill();},{D:HD});
+      for(const s of [-1,1]) if(front(s)) for(let k=0;k<3;k++) gill(s,k);
     }},
   gato:{label:'Gato',hue:28,baseSmile:.15,
-    face:{kind:'cat',eyeX:.42,eyeY:-.16,r:.2,mx:0,my:.46,mw:.26,mh:.6,lw:.035,brows:true},
+    face:{kind:'cat',eyeX:.42,eyeY:-.16,r:.2,mx:0,my:.46,mw:.26,mh:.6,lw:.035,brows:true,hr:1.08,hd:.95},
     pal:h=>({fur:hsl(h,72,62),light:hsl(h,70,88),stripe:hsl(h,65,45),line:hsl(h,40,20),ear:hsl(345,70,82),nose:hsl(345,60,60),lid:hsl(h,72,62),eye:hsl(78,70,70),cheek:hsl(350,90,66,.45),mouthBg:hsl(h,70,88)}),
-    body(c,u,p){ell(c,0,1.45*u,.95*u,.78*u);fill(c,p.fur);stroke(c,p.line,.04*u);ell(c,0,1.62*u,.42*u,.5*u);fill(c,p.light);},
+    body(c,u,p){ell(c,0,1.45*u,.95*u*twW(.85),.78*u);fill(c,p.fur);stroke(c,p.line,.04*u);twDo(c,0,.95*u,()=>{ell(c,0,1.62*u,.42*u,.5*u);fill(c,p.light);},{min:.3,D:.85*u});},
     head(c,u,p,po){
-      const P=po&&po.phys,tt=po&&po.t||0;
+      const P=po&&po.phys,tt=po&&po.t||0,HR=1.08*u,HD=.95*u,w=twW(.88),o={D:HD};
       for(const s of [-1,1]){
         const d=(P?clamp(P.y*.95-s*(P.x*.7+P.r*.6),-.45,.45):0)+earTwitch(tt,s);
-        c.save();if(d){c.translate(s*.55*u,-.62*u);c.rotate(s*d);c.translate(-s*.55*u,.62*u);}
-        c.beginPath();c.moveTo(s*.2*u,-.78*u);c.lineTo(s*.9*u,-1.25*u);c.lineTo(s*1.0*u,-.3*u);c.closePath();fill(c,p.fur);stroke(c,p.line,.04*u);
-        c.beginPath();c.moveTo(s*.38*u,-.74*u);c.lineTo(s*.84*u,-1.07*u);c.lineTo(s*.88*u,-.5*u);c.closePath();fill(c,p.ear);
+        c.save();if(TW){const x=twP(s*.62*u,-.15*u)[0];c.translate(x,0);c.scale(Math.max(.45,Math.abs(TW.c)),1);c.translate(-s*.62*u,0);}
+        {
+          c.save();if(d){c.translate(s*.55*u,-.62*u);c.rotate(s*d);c.translate(-s*.55*u,.62*u);}
+          c.beginPath();c.moveTo(s*.2*u,-.78*u);c.lineTo(s*.9*u,-1.25*u);c.lineTo(s*1.0*u,-.3*u);c.closePath();fill(c,p.fur);stroke(c,p.line,.04*u);
+          c.beginPath();c.moveTo(s*.38*u,-.74*u);c.lineTo(s*.84*u,-1.07*u);c.lineTo(s*.88*u,-.5*u);c.closePath();fill(c,p.ear);
+          c.restore();
+        }
         c.restore();
       }
-      ell(c,0,0,1.08*u,.9*u);fill(c,p.fur);stroke(c,p.line,.045*u);
-      c.save();ell(c,0,0,1.06*u,.88*u);c.clip();c.fillStyle=p.stripe;
-      for(const i of [-1,0,1]){c.beginPath();c.moveTo((i*.24-.06)*u,-.95*u);c.lineTo((i*.24+.06)*u,-.95*u);c.lineTo(i*.2*u,-.6*u);c.closePath();c.fill();}
-      for(const s of [-1,1]){c.beginPath();c.moveTo(s*1.1*u,-.05*u);c.lineTo(s*.82*u,.02*u);c.lineTo(s*1.1*u,.12*u);c.closePath();c.fill();}
+      ell(c,0,0,HR*w,.9*u);fill(c,p.fur);stroke(c,p.line,.045*u);
+      c.save();ell(c,0,0,1.06*u*w,.88*u);c.clip();c.fillStyle=p.stripe;
+      for(const i of [-1,0,1]) twDo(c,i*.24*u,HR,()=>{c.beginPath();c.moveTo((i*.24-.06)*u,-.95*u);c.lineTo((i*.24+.06)*u,-.95*u);c.lineTo(i*.2*u,-.6*u);c.closePath();c.fill();},o);
+      for(const s of [-1,1]) twDo(c,s*.96*u,HR,()=>{c.beginPath();c.moveTo(s*1.1*u,-.05*u);c.lineTo(s*.82*u,.02*u);c.lineTo(s*1.1*u,.12*u);c.closePath();c.fill();},o);
       c.restore();
-      ell(c,-.2*u,.37*u,.28*u,.2*u);fill(c,p.light);ell(c,.2*u,.37*u,.28*u,.2*u);fill(c,p.light);
-      c.beginPath();c.moveTo(-.09*u,.17*u);c.lineTo(.09*u,.17*u);c.lineTo(0,.27*u);c.closePath();fill(c,p.nose);
-      c.beginPath();for(const s of [-1,1]) for(let k=0;k<3;k++){c.moveTo(s*.44*u,(.31+k*.07)*u);c.lineTo(s*1.28*u,(.19+k*.14)*u);}
-      stroke(c,p.line,.018*u);
+      // hocico y nariz: de perfil salen por la orilla
+      for(const s of [-1,1]) twDo(c,s*.2*u,HR,()=>{ell(c,s*.2*u,.37*u,.28*u,.2*u);fill(c,p.light);},{min:.32,D:HD});
+      twDo(c,0,HR,()=>{c.beginPath();c.moveTo(-.09*u,.17*u);c.lineTo(.09*u,.17*u);c.lineTo(0,.27*u);c.closePath();fill(c,p.nose);},{min:.4,D:HD});
+      for(const s of [-1,1]) twDo(c,s*.44*u,HR,()=>{c.beginPath();for(let k=0;k<3;k++){c.moveTo(s*.44*u,(.31+k*.07)*u);c.lineTo(s*1.28*u,(.19+k*.14)*u);}stroke(c,p.line,.018*u);},{min:.5,D:HD});
     }},
   robot:{label:'Robot',hue:200,baseSmile:.1,
-    face:{kind:'led',eyeX:.4,eyeY:-.16,r:.17,mx:0,my:.28,mw:.38,mh:.45,lw:.04,brows:true},
+    face:{kind:'led',eyeX:.4,eyeY:-.16,r:.17,mx:0,my:.28,mw:.38,mh:.45,lw:.04,brows:true,hr:1,hd:.58,flat:true},
     pal:h=>({metal:hsl(h,16,74),dark:hsl(h,18,54),line:hsl(h,30,18),screen:hsl(h,45,12),glow:hsl(h-18,92,62),lid:hsl(h,45,12),mouthBg:hsl(h,45,12)}),
     body(c,u,p,po){
+      // de lado se ve el costado de la caja y el frente se angosta
+      if(TW){const [a,b]=twBoxSide(.82*u,.45*u);rr(c,a,.98*u,b-a,1.25*u,Math.min(.2*u,(b-a)/2));fill(c,p.dark);stroke(c,p.line,.045*u);c.save();c.translate(.45*u*TW.s,0);c.scale(TW.c,1);}
       rr(c,-.82*u,.98*u,1.64*u,1.25*u,.2*u);fill(c,p.metal);stroke(c,p.line,.045*u);
       rr(c,-.2*u,.78*u,.4*u,.24*u,.05*u);fill(c,p.dark);stroke(c,p.line,.035*u);
       for(let i=0;i<3;i++){ell(c,(-.3+i*.3)*u,1.35*u,.07*u,.07*u);c.globalAlpha=i===1?.3+.7*po.en:.75;fill(c,p.glow);c.globalAlpha=1;}
+      if(TW) c.restore();
     },
     head(c,u,p,po){
       // antena con resorte: la bolita se queda atrás cuando el robot se mueve y rebota
@@ -1704,34 +1769,47 @@ const TPL={
       c.beginPath();c.moveTo(0,-.86*u);c.quadraticCurveTo(ox*.15,-1.06*u+oy*.4,ox,-1.18*u+oy);stroke(c,p.line,.045*u);
       if(po.en>.12){ell(c,ox,-1.26*u+oy,.22*u,.22*u);c.globalAlpha=po.en*.35;fill(c,p.glow);c.globalAlpha=1;}
       ell(c,ox,-1.26*u+oy,.1*u,.1*u);fill(c,p.glow);stroke(c,p.line,.035*u);
-      for(const s of [-1,1]){rr(c,s>0?.94*u:-1.12*u,-.26*u,.18*u,.52*u,.06*u);fill(c,p.dark);stroke(c,p.line,.035*u);}
+      if(TW){
+        // cabeza de caja girada: el costado que se ve (con su tornillo) y el frente angosto con la pantalla
+        const [a,b]=twBoxSide(1*u,.58*u),sg=Math.sign(TW.s)||1,bx=twP(-sg*1.08*u,0)[0];
+        rr(c,a,-.88*u,b-a,1.72*u,Math.min(.32*u,(b-a)/2));fill(c,p.dark);stroke(c,p.line,.045*u);
+        const bw=.52*u*Math.abs(TW.s)*.5+.04*u;rr(c,bx-bw/2,-.26*u,bw,.52*u,Math.min(.06*u,bw/2));fill(c,p.metal);stroke(c,p.line,.035*u);
+        c.save();c.translate(.58*u*TW.s,0);c.scale(TW.c,1);
+      }else for(const s of [-1,1]){rr(c,s>0?.94*u:-1.12*u,-.26*u,.18*u,.52*u,.06*u);fill(c,p.dark);stroke(c,p.line,.035*u);}
       rr(c,-1*u,-.88*u,2*u,1.72*u,.32*u);fill(c,p.metal);stroke(c,p.line,.045*u);
       for(const [x,y] of [[-.84,-.72],[.84,-.72],[-.84,.7],[.84,.7]]){ell(c,x*u,y*u,.045*u,.045*u);fill(c,p.dark);}
       rr(c,-.78*u,-.62*u,1.56*u,1.22*u,.22*u);fill(c,p.screen);
+      if(TW) c.restore();
     }},
   boca:{label:'Boca',hue:350,baseSmile:.15,face:{mx:0,my:0,mw:.55,mh:.62,lw:.055},pal:h=>({line:'#2a1018',mouthBg:'#e8c9b4'}),body(){},head(){}},
   calavera:{label:'Calaverita',hue:300,baseSmile:.2,
-    face:{kind:'sclera',eyeX:.4,eyeY:-.1,r:.13,mx:0,my:.56,mw:.34,mh:.38,lw:.035,brows:false,stitch:true,eyeInk:'bone'},
+    face:{kind:'sclera',eyeX:.4,eyeY:-.1,r:.13,mx:0,my:.56,mw:.34,mh:.38,lw:.035,brows:false,stitch:true,eyeInk:'bone',hr:1,hd:.92},
     pal:h=>({bone:'#f7f2e7',line:hsl(h,30,16),socket:hsl(h,30,15),deco:hsl(h,75,58),deco2:hsl(h+140,72,50),deco3:hsl(h+60,85,60),suit:hsl(h,22,20),lid:hsl(h,30,15),cheek:hsl(h+20,90,70,.5),mouthBg:'#f7f2e7'}),
     body(c,u,p){
-      ell(c,0,1.5*u,1*u,.8*u);fill(c,p.suit);stroke(c,p.line,.04*u);
-      c.beginPath();c.moveTo(-.35*u,.82*u);c.lineTo(0,1.15*u);c.lineTo(.35*u,.82*u);c.closePath();fill(c,'#f7f2e7');
-      for(const s of [-1,1]){c.beginPath();c.moveTo(0,1*u);c.lineTo(s*.26*u,.88*u);c.lineTo(s*.26*u,1.12*u);c.closePath();fill(c,p.deco);stroke(c,p.line,.025*u);}
-      ell(c,0,1*u,.06*u,.06*u);fill(c,p.deco2);
+      ell(c,0,1.5*u,1*u*twW(.85),.8*u);fill(c,p.suit);stroke(c,p.line,.04*u);
+      twDo(c,0,1*u,()=>{
+        c.beginPath();c.moveTo(-.35*u,.82*u);c.lineTo(0,1.15*u);c.lineTo(.35*u,.82*u);c.closePath();fill(c,'#f7f2e7');
+        for(const s of [-1,1]){c.beginPath();c.moveTo(0,1*u);c.lineTo(s*.26*u,.88*u);c.lineTo(s*.26*u,1.12*u);c.closePath();fill(c,p.deco);stroke(c,p.line,.025*u);}
+        ell(c,0,1*u,.06*u,.06*u);fill(c,p.deco2);
+      },{min:.35,D:.85*u});
     },
     head(c,u,p){
-      rr(c,-.6*u,.2*u,1.2*u,.75*u,.24*u);fill(c,p.bone);stroke(c,p.line,.045*u);
-      ell(c,0,-.12*u,1*u,.92*u);fill(c,p.bone);stroke(c,p.line,.045*u);
-      rr(c,-.56*u,.5*u,1.12*u,.3*u,.1*u);fill(c,p.bone);
+      const HR=1*u,HD=.92*u,w=twW(.92),sh=TW?TW.s*.24*u:0,o={D:HD};
+      // la quijada se va hacia donde mira
+      rr(c,-.6*u*w+sh,.2*u,1.2*u*w,.75*u,.24*u);fill(c,p.bone);stroke(c,p.line,.045*u);
+      ell(c,0,-.12*u,1*u*w,.92*u);fill(c,p.bone);stroke(c,p.line,.045*u);
+      rr(c,-.56*u*w+sh,.5*u,1.12*u*w,.3*u,.1*u);fill(c,p.bone);
       const flower=(x,y,r,col)=>{for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;ell(c,x+Math.cos(a)*r,y+Math.sin(a)*r,r*.62,r*.62);fill(c,col);}ell(c,x,y,r*.55,r*.55);fill(c,p.deco3);};
-      flower(0,-.72*u,.09*u,p.deco);flower(-.38*u,-.6*u,.06*u,p.deco2);flower(.38*u,-.6*u,.06*u,p.deco2);
-      for(const s of [-1,1]){
+      if(TW){c.save();ell(c,0,-.12*u,1*u*w,.92*u);c.clip();}
+      twDo(c,0,HR,()=>flower(0,-.72*u,.09*u,p.deco),{min:.4,D:HD});twDo(c,-.38*u,HR,()=>flower(-.38*u,-.6*u,.06*u,p.deco2),o);twDo(c,.38*u,HR,()=>flower(.38*u,-.6*u,.06*u,p.deco2),o);
+      for(const s of [-1,1]) twDo(c,s*.4*u,HR,()=>{
         const cx=s*.4*u,cy=-.1*u;
         for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ell(c,cx+Math.cos(a)*.36*u,cy+Math.sin(a)*.33*u,.055*u,.055*u);fill(c,i%2?p.deco:p.deco2);}
         ell(c,cx,cy,.29*u,.26*u);fill(c,p.socket);
-      }
-      c.beginPath();c.moveTo(0,.38*u);c.bezierCurveTo(-.17*u,.26*u,-.12*u,.13*u,-.05*u,.15*u);c.lineTo(0,.21*u);c.lineTo(.05*u,.15*u);c.bezierCurveTo(.12*u,.13*u,.17*u,.26*u,0,.38*u);c.closePath();fill(c,p.socket);
-      for(const s of [-1,1]){c.beginPath();c.arc(s*.7*u,.3*u,.08*u,0,Math.PI*1.5);stroke(c,p.deco2,.03*u);}
+      },o);
+      if(TW) c.restore();
+      twDo(c,0,HR,()=>{c.beginPath();c.moveTo(0,.38*u);c.bezierCurveTo(-.17*u,.26*u,-.12*u,.13*u,-.05*u,.15*u);c.lineTo(0,.21*u);c.lineTo(.05*u,.15*u);c.bezierCurveTo(.12*u,.13*u,.17*u,.26*u,0,.38*u);c.closePath();fill(c,p.socket);},{min:.4,D:HD});
+      for(const s of [-1,1]) twDo(c,s*.7*u,HR,()=>{c.beginPath();c.arc(s*.7*u,.3*u,.08*u,0,Math.PI*1.5);stroke(c,p.deco2,.03*u);},o);
     }}
 };
 
@@ -1740,14 +1818,16 @@ const TPL={
 function drawFace(c,u,T,p,po){
   const f=T.face,ex=po.ex,ink=f.kind==='led'?p.glow:p.line,gz=po.gaze||{x:0,y:0},gx=gz.x,gy=gz.y;
   const anger=Math.max(0,ex.brow),sad=Math.max(0,-ex.brow);
-  if(ex.blush>.02&&p.cheek){c.globalAlpha=Math.min(1,ex.blush);for(const s of [-1,1]){ell(c,s*(f.eyeX+.1)*u,(f.eyeY+f.r+.17)*u,.15*u,.085*u);fill(c,p.cheek);}c.globalAlpha=1;}
+  // de 3/4 o de perfil cada rasgo se recorre sobre la cabeza (y el del otro lado se esconde)
+  const HR=(f.hr||1.05)*u,HD=(f.hd||f.hr||1.05)*u,tw=(x,fn,min)=>twDo(c,x,HR,fn,{min,D:HD,flat:f.flat});
+  if(ex.blush>.02&&p.cheek){c.globalAlpha=Math.min(1,ex.blush);for(const s of [-1,1]) tw(s*(f.eyeX+.1)*u,()=>{ell(c,s*(f.eyeX+.1)*u,(f.eyeY+f.r+.17)*u,.15*u,.085*u);fill(c,p.cheek);});c.globalAlpha=1;}
   const os=po.ojos!=null&&po.ojos!==''?po.ojos:(ex.ojos||''),eInk=f.eyeInk?p[f.eyeInk]||f.eyeInk:ink;  // eInk: ojos cerrados sobre cuencas oscuras
-  for(const s of [-1,1]){
+  for(const s of [-1,1]) tw(s*f.eyeX*u,()=>{
     const cx=s*f.eyeX*u,cy=f.eyeY*u,r=f.r*u*ex.eye,lw=Math.max(.035*u,r*.28);
-    if(os&&os!=='felices'){drawEyeStyle(c,os,{x:cx,y:cy,r:f.r*u*1.05},eInk,po.t||0,s,null);continue;}
-    if(os==='felices'||ex.happy>.5||(ex.wink>.5&&s===1)){c.beginPath();c.arc(cx,cy+r*.5,r*.85,Math.PI*1.15,Math.PI*1.85);stroke(c,eInk,lw);continue;}
+    if(os&&os!=='felices'){drawEyeStyle(c,os,{x:cx,y:cy,r:f.r*u*1.05},eInk,po.t||0,s,null);return;}
+    if(os==='felices'||ex.happy>.5||(ex.wink>.5&&s===1)){c.beginPath();c.arc(cx,cy+r*.5,r*.85,Math.PI*1.15,Math.PI*1.85);stroke(c,eInk,lw);return;}
     const lid=Math.max(ex.lid*(ex.cock>.5&&s===-1?.25:1),po.blink);
-    if(lid>.9){c.beginPath();c.arc(cx,cy-r*.15,r*.85,Math.PI*.18,Math.PI*.82);stroke(c,eInk,lw*.8);continue;}
+    if(lid>.9){c.beginPath();c.arc(cx,cy-r*.15,r*.85,Math.PI*.18,Math.PI*.82);stroke(c,eInk,lw*.8);return;}
     if(f.kind==='beady'){const ox=gx*r*.2,oy=gy*r*.15;ell(c,cx+ox,cy+oy,r*.82,r);fill(c,p.line);const hr=r*.26*ex.pupil+r*.05;ell(c,cx-r*.25+ox,cy-r*.38+oy,hr,hr);fill(c,'#fff');}
     else if(f.kind==='cat'){ell(c,cx,cy,r,r);fill(c,p.eye);c.save();ell(c,cx,cy,r*.97,r*.97);c.clip();const ox=gx*r*.42,oy=gy*r*.25;ell(c,cx+ox,cy+oy,r*.26*ex.pupil,r*.78*Math.min(1,ex.pupil+.15));fill(c,'#16110d');ell(c,cx-r*.3+ox*.6,cy-r*.35+oy*.6,r*.16,r*.16);fill(c,'#fff');c.restore();ell(c,cx,cy,r,r);stroke(c,p.line,.03*u);}
     else if(f.kind==='led'){const ox=gx*r*.25,oy=gy*r*.18;ell(c,cx+ox,cy+oy,r*.78,r);fill(c,p.glow);if(ex.pupil<.8){ell(c,cx+ox,cy+oy,r*.3,r*.38);fill(c,p.screen);}}
@@ -1759,19 +1839,19 @@ function drawFace(c,u,T,p,po){
       c.beginPath();c.moveTo(-r*1.4,yl);c.lineTo(r*1.4,yl);stroke(c,ink,.03*u);
       c.restore();
     }
-  }
+  },.5);
   if(f.brows){
-    for(const s of [-1,1]){
+    for(const s of [-1,1]) tw(s*f.eyeX*u,()=>{
       const cx=s*f.eyeX*u,r=f.r*u;
       let by=f.eyeY*u-r*ex.eye*1.5+ex.browY*.32*u;
       if(ex.cock>.5) by+=s===-1?-.1*u:.03*u;
       const ox=cx+s*r,ix=cx-s*r,oy=by+sad*.05*u,iy=by+anger*.15*u-sad*.13*u;
       c.beginPath();c.moveTo(ox,oy);c.quadraticCurveTo(cx,Math.min(oy,iy)-.06*u,ix,iy);stroke(c,ink,.055*u);
-    }
+    },.5);
   }
-  if(po.bstyle){c.save();c.translate(f.mx*u,f.my*u);drawStyleMouth(c,u*Math.max(f.mw,.3)/.55*1.1,po.bstyle,po.bcol,po);c.restore();}
-  else drawMouth(c,u,po.m,clamp(ex.smile+T.baseSmile*(1-Math.abs(ex.smile)),-1,1),f,p);
-  if(ex.tear>.5&&!po.gfx){const x=f.eyeX*u+f.r*u*.7,y=(f.eyeY+f.r*1.25)*u;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+.07*u,y+.12*u,x,y+.17*u);c.quadraticCurveTo(x-.07*u,y+.12*u,x,y);fill(c,'#7cc4f2');}
+  tw(f.mx*u,()=>{if(po.bstyle){c.save();c.translate(f.mx*u,f.my*u);drawStyleMouth(c,u*Math.max(f.mw,.3)/.55*1.1,po.bstyle,po.bcol,po);c.restore();}
+  else drawMouth(c,u,po.m,clamp(ex.smile+T.baseSmile*(1-Math.abs(ex.smile)),-1,1),f,p);},.35);
+  if(ex.tear>.5&&!po.gfx) tw(f.eyeX*u,()=>{const x=f.eyeX*u+f.r*u*.7,y=(f.eyeY+f.r*1.25)*u;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+.07*u,y+.12*u,x,y+.17*u);c.quadraticCurveTo(x-.07*u,y+.12*u,x,y);fill(c,'#7cc4f2');});
   if(ex.anger>.5&&!po.gfx){c.save();c.translate(.8*u,-.8*u);c.beginPath();for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.moveTo(.05*u,.16*u);c.quadraticCurveTo(.05*u,.05*u,.16*u,.05*u);}stroke(c,'#e0352b',.05*u);c.restore();}
 }
 // ===== Ojos listos: ojos dibujados con código para marionetas PNG (como las bocas listas) =====
@@ -1899,9 +1979,10 @@ function drawArmsProc(c,u,tpl,p,arms,A,sides){
   const a=ARMS[tpl];if(!a||!arms) return;const [col,hand]=a.col(p),lw=.04*u,R=Math.PI/180,sl=A&&A.sleeve;
   for(const [side,k] of [[-1,'A'],[1,'B']]){
     if(sides!=null&&!sides.includes(k)) continue;
-    const q=arms[k],s1=q.sh*R,s2=(q.sh+q.el)*R,x0=side*a.sx*u,y0=a.sy*u;
-    const x1=x0+side*Math.sin(s1)*a.up*u,y1=y0+Math.cos(s1)*a.up*u,x2=x1+side*Math.sin(s2)*a.lo*u,y2=y1+Math.cos(s2)*a.lo*u;
-    const H=A&&A.hand[k],fr=H&&(H.back.length||H.front.length)?{x:x2,y:y2,ref:2*a.hand*u,r:-side*s2,cref:HOLD_K*u}:null;
+    // girado: el hombro se acerca al centro y "afuera" se vuelve "hacia donde mira"
+    const q=arms[k],s1=q.sh*R,s2=(q.sh+q.el)*R,fs=twF(side),x0=side*a.sx*u*(TW?TW.c:1),y0=a.sy*u;
+    const x1=x0+fs*Math.sin(s1)*a.up*u,y1=y0+Math.cos(s1)*a.up*u,x2=x1+fs*Math.sin(s2)*a.lo*u,y2=y1+Math.cos(s2)*a.lo*u;
+    const H=A&&A.hand[k],fr=H&&(H.back.length||H.front.length)?{x:x2,y:y2,ref:2*a.hand*u,r:-(Math.sign(fs)||side)*s2,cref:HOLD_K*u}:null;
     if(fr) accDraw(c,H.back,fr,side,lw);
     c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineTo(x2,y2);c.lineCap='round';c.lineJoin='round';
     c.strokeStyle=p.line;c.lineWidth=a.w*u+lw*2;c.stroke();c.strokeStyle=col;c.lineWidth=a.w*u;c.stroke();
@@ -2055,28 +2136,29 @@ function legKnee(hx,hy,fx,fy,L1,L2,side,out){
 function drawLegsProc(c,u,tpl,p,fx,A,po){
   const L=LEGS[tpl];if(!L) return;const [col,foot]=L.col(p),lw=.04*u,act=po&&po.act,t=po&&po.t||0;
   const sit=act?act.sit||0:0,kn=act?act.kneel||0:0,seat=!!(po&&po.seat);
-  for(const side of [-1,1]){
-    const k=side<0?'A':'B',{lift,rot}=footLift(side,fx),hx=side*L.hx*u,hy=L.hy*u;
-    let tx=side*(L.hx+.05)*u,ty=(L.hy+L.len-lift)*u,frot=rot,out=lift>0?.55:.35,hide=0,fsx=1,fsy=1,stretch=1;
-    const o=act&&act['L'+k];if(o&&(o[0]||o[1])){tx+=side*o[0]*u;ty+=o[1]*u;out=act.kf!=null?1-act.kf:out;}
+  // girado: la pierna de atrás se dibuja primero y los pies apuntan hacia donde mira
+  for(const side of TW&&TW.s>0?[1,-1]:[-1,1]){
+    const k=side<0?'A':'B',{lift,rot}=footLift(side,fx),fs=twF(side),hx=side*L.hx*u*(TW?TW.c:1),hy=L.hy*u;
+    let tx=hx+fs*.05*u,ty=(L.hy+L.len-lift)*u,frot=rot,out=lift>0?.55:.35,hide=0,fsx=1,fsy=1,stretch=1;
+    const o=act&&act['L'+k];if(o&&(o[0]||o[1])){tx+=fs*o[0]*u;ty+=o[1]*u;out=act.kf!=null?1-act.kf:out;}
     if(sit>0){
       // en un mueble los pies cuelgan y se mecen; en el piso van hacia la cámara (se ve la suela)
       const sw=seat?Math.sin(t*3.1+(side>0?1.9:0))*.035*sit*u:0;
-      tx+=side*(seat?.03:.12)*u*sit;ty+=(seat?.12:.1)*u*sit+sw;out*=1-sit;stretch=1+.35*sit;
+      tx+=fs*(seat?.03:.12)*u*sit;ty+=(seat?.12:.1)*u*sit+sw;out*=1-sit;stretch=1+.35*sit;
       if(!seat){fsy=1+.5*sit;fsx=1-.22*sit;frot*=1-sit;}
     }
     if(kn>0){ty-=.2*u*kn;out*=1-kn;hide=kn;}
     let L1=L.len*.5*LEG_K*u;
     // en patadas y pasos grandes la pierna se estira como de caricatura (si no, queda escondida debajo del cuerpo)
     if(o&&(o[0]||o[1])){const d=Math.hypot(tx-hx,ty-hy),r=d/(L1*(1+stretch));if(r>1) L1*=Math.min(2.6,r*1.001);}
-    const J=legKnee(hx,hy,tx,ty,L1,L1*stretch,side,out),fxp=J.fx,fy=J.fy;
+    const J=legKnee(hx,hy,tx,ty,L1,L1*stretch,Math.sign(fs)||side,out),fxp=J.fx,fy=J.fy;
     // el pie sigue a la pierna (en una patada queda de lado)
     const dev=Math.atan2(fy-J.ky,fxp-J.kx)-Math.PI/2;if(o&&(o[0]||o[1])) frot+=clamp(((dev+Math.PI)%(2*Math.PI))-Math.PI,-1.6,1.6)*.8;
-    const Fo=A&&A.foot[k],fr=Fo&&hide<.5&&(Fo.back.length||Fo.front.length)?{x:fxp+side*L.fx*u,y:fy+.04*u,ref:2*L.frx*u,r:frot}:null;
+    const Fo=A&&A.foot[k],fr=Fo&&hide<.5&&(Fo.back.length||Fo.front.length)?{x:fxp+fs*L.fx*u,y:fy+.04*u,ref:2*L.frx*u,r:frot}:null;
     if(fr) accDraw(c,Fo.back,fr,side,lw);
     c.beginPath();c.moveTo(hx,hy);c.lineTo(J.kx,J.ky);c.lineTo(fxp,fy);c.lineCap='round';c.lineJoin='round';
     c.strokeStyle=p.line;c.lineWidth=L.w*u+lw*2;c.stroke();c.strokeStyle=col;c.lineWidth=L.w*u;c.stroke();
-    if(hide<.5){ell(c,fxp+side*L.fx*u,fy+.04*u,L.frx*u*fsx,L.fry*u*fsy,frot);fill(c,foot);stroke(c,p.line,lw);}
+    if(hide<.5){ell(c,fxp+fs*L.fx*u,fy+.04*u,L.frx*u*fsx,L.fry*u*fsy,frot);fill(c,foot);stroke(c,p.line,lw);}
     // hincado: la rodilla en el piso (los pies quedan atrás)
     else{ell(c,fxp,fy,L.w*u*.62,L.w*u*.5);fill(c,col);stroke(c,p.line,lw);}
     if(fr) accDraw(c,Fo.front,fr,side,lw);
@@ -2087,6 +2169,7 @@ function drawCatTail(c,u,p,po){
   const P=po&&po.phys||{x:0,y:0,r:0},t=po&&po.t||0,hap=!!(po&&po.ex&&po.ex.happy>.5),n=7,seg=.17*u,w=Math.PI*2*(hap?1.6:.55),A=hap?.22:.1;
   const lag=clamp(P.y*1.1-P.x*1.1-P.r*.8,-1.2,1.2);let x=.62*u,y=1.92*u,a=-.35;const pts=[[x,y]];
   for(let i=0;i<n;i++){const f=(i+1)/n;a+=-.3+Math.sin(t*w-i*.6)*A*f+lag*.35*f;x+=Math.cos(a)*seg;y+=Math.sin(a)*seg;pts.push([x,y]);}
+  if(TW){const rx=twP(.62*u,-.45*u)[0],d=TW.c-.8*TW.s,fx=Math.abs(d)<.35?(Math.sign(d)||1)*.35:clamp(d,-1,1);for(const q of pts) q[0]=rx+(q[0]-.62*u)*fx;}
   const W0=.17*u,lw=.04*u,path=()=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<n;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);}c.lineTo(pts[n][0],pts[n][1]);};
   c.lineCap='round';c.lineJoin='round';path();c.strokeStyle=p.line;c.lineWidth=W0+lw*2;c.stroke();path();c.strokeStyle=p.fur;c.lineWidth=W0;c.stroke();
   const q=pts[n-2],r=pts[n-1];c.beginPath();c.moveTo((q[0]+r[0])/2,(q[1]+r[1])/2);c.lineTo(r[0],r[1]);c.lineTo(pts[n][0],pts[n][1]);c.strokeStyle=p.stripe;c.lineWidth=W0*.9;c.stroke();
@@ -2551,6 +2634,7 @@ function charXf(ch,W,H,t){
   if(IT&&IT.swap) arms={A:arms.B,B:arms.A};
   if(IT&&IT.hands&&ARMS[ch.tpl]) arms=interArms(ch,arms,M,u,IT);
   if(!boca&&(ch.tpl!=='png'||+(ch.puppet&&ch.puppet.colaMov))) po.phys=physAt(ch,t);
+  if(!boca) po.yaw=yawAt(ch,t);
   return {M,pl,po,arms,u,fx,tilt:tilt2,boca};
 }
 // el cuerpo con lo que le hace la acción: avanzar, saltar, inclinarse (hacia donde mira) y estirarse o aplastarse desde los pies
@@ -2573,21 +2657,28 @@ function drawChar(c,ch,W,H,t){
 }
 // personaje dibujado (ajolote, gato…) alrededor del origen, con sus accesorios
 function drawProcInner(c,ch,u,po,tilt,arms,fx,headOnly){
-  const T=TPL[ch.tpl]||TPL.ajolote,p=T.pal(ch.hue),A=accPrep(ch,po.hold),lw=.042*u,F=A&&procFrames(ch.tpl,u),front=!headOnly&&po.act&&po.act.front||'';
+  const y=po.yaw||0;twSet(ch.flip?-y:y,ch.tpl==='robot'?.78:1);
+  try{drawProcInner0(c,ch,u,po,tilt,arms,fx,headOnly);}finally{TW=null;}
+}
+function drawProcInner0(c,ch,u,po,tilt,arms,fx,headOnly){
+  const T=TPL[ch.tpl]||TPL.ajolote,p=T.pal(ch.hue),A=accPrep(ch,po.hold),lw=.042*u,F=A&&procFrames(ch.tpl,u),front=!headOnly&&po.act&&po.act.front||'',a=ARMS[ch.tpl];
+  // girado, el brazo del otro lado queda detrás del cuerpo
+  const bk=TW&&TW.s>0?'B':'A',back=TW&&a&&Math.abs(TW.s)>.2&&!front.includes(bk)?bk:'';
   if(!headOnly){
-    if(A) accDraw(c,A.body.back,F,0,lw);
+    if(A){if(TW){c.save();c.translate(TW.s*.3*u,0);accDraw(c,A.body.back,F,0,lw);c.restore();}else accDraw(c,A.body.back,F,0,lw);}
     if(ch.tpl==='gato'&&ch.cola!==false) drawCatTail(c,u,p,po);
+    if(back) drawArmsProc(c,u,ch.tpl,p,arms,A,back);
     if(ch.feet!==false) drawLegsProc(c,u,ch.tpl,p,fx,A,po);
     T.body(c,u,p,po);
-    if(A&&A.body.clip.length&&BODY_PATH[ch.tpl]){c.save();BODY_PATH[ch.tpl](c,u);c.clip();accDraw(c,A.body.clip,F,0,lw);c.restore();BODY_PATH[ch.tpl](c,u);stroke(c,p.line,lw);}
-    if(A) accDraw(c,A.body.front,F,0,lw);
-    drawArmsProc(c,u,ch.tpl,p,arms,A,'AB'.replace(/[AB]/g,k=>front.includes(k)?'':k));
+    if(A&&A.body.clip.length&&BODY_PATH[ch.tpl]){c.save();BODY_PATH[ch.tpl](c,u);c.clip();twDo(c,0,u,()=>accDraw(c,A.body.clip,F,0,lw),{min:.35,back:true});c.restore();BODY_PATH[ch.tpl](c,u);stroke(c,p.line,lw);}
+    if(A) twDo(c,0,u,()=>accDraw(c,A.body.front,F,0,lw),{min:.35,back:true,D:.85*u});
+    drawArmsProc(c,u,ch.tpl,p,arms,A,'AB'.replace(/[AB]/g,k=>front.includes(k)||back.includes(k)?'':k));
   }
   if(tilt) c.rotate(tilt);
-  if(A) accDraw(c,A.head.back,F,0,lw);
+  if(A) accHeadTW(c,A.head.back,F,lw,T,u);
   T.head(c,u,p,po);drawFace(c,u,T,p,ch.bstyle?Object.assign({},po,{bstyle:ch.bstyle,bcol:ch.bcol}):po);
   if(po.gfx){const em=emOf(po);if(em.fx.length) drawEmotes(c,em.fx,emGeoProc(ch,u),po.t||0,po.exAge==null?1:po.exAge,p.line);}
-  if(A) accDraw(c,A.head.front,F,0,lw);
+  if(A) accHeadTW(c,A.head.front,F,lw,T,u);
   // brazos que pasan por delante de la cara (comer, hablar por teléfono, lanzar…)
   if(front){if(tilt) c.rotate(-tilt);drawArmsProc(c,u,ch.tpl,p,arms,A,front);}
 }
@@ -2889,7 +2980,7 @@ function setPlayIcon(){const b=$('#btnPlay');b.innerHTML=playing?'<svg viewBox="
 // ===== Marionetas PNG =====
 // Cada pieza pertenece a un grupo (posición, tamaño, giro y reflejo compartidos) y además puede tener su propio ajuste en pp.xf.
 function newPuppet(){const g={};for(const k of PGROUPS) g[k]={x:0,y:0,s:1};return {w:0,h:0,g,slots:{},xf:{},arms:{A:{},B:{}},faceRel:true};}
-function slotGroup(key){if(key.startsWith('boca:')) return 'boca';if(key==='cabezaCerrada'||key.endsWith(':cabeza')) return 'cabeza';if(key==='pupilas') return 'ojos';if(/^(ante)?brazo[AB]$/.test(key)) return 'brazos';if(/^pie[AB]$/.test(key)) return 'pies';const i=key.indexOf(':');if(i>0){const part=key.slice(i+1);return part==='ojos'||part==='cejas'||part==='boca'?part:'extra';}return key==='ojosCerrados'?'ojos':key;}
+function slotGroup(key){if(key.startsWith('boca:')) return 'boca';if(key==='ladoA'||key==='ladoB'||key==='cachetes') return 'cabeza';if(key==='cabezaCerrada'||key.endsWith(':cabeza')) return 'cabeza';if(key==='pupilas') return 'ojos';if(/^(ante)?brazo[AB]$/.test(key)) return 'brazos';if(/^pie[AB]$/.test(key)) return 'pies';const i=key.indexOf(':');if(i>0){const part=key.slice(i+1);return part==='ojos'||part==='cejas'||part==='boca'?part:'extra';}return key==='ojosCerrados'?'ojos':key;}
 function hasSlot(pp,k){const id=pp.slots[k];return !!(id&&S.assets[id]&&S.assets[id].ok);}
 // tamaño de referencia (el lienzo punteado): se fija con el cuerpo o la cabeza y ya no brinca al cambiar o quitar piezas
 const REF_RANK={cuerpo:3,cabeza:2};
@@ -3075,7 +3166,32 @@ function layerOrder(pp){
 }
 // variantes de color de una marioneta PNG
 function puppetFilter(ch){const h=ch.phue||0,s=ch.psat==null?100:ch.psat,b=ch.pbri==null?100:ch.pbri;return !h&&s===100&&b===100?'':`hue-rotate(${h}deg) saturate(${s}%) brightness(${b}%)`;}
+// ----- giro de las marionetas PNG (2.5D) -----
+function pngTurnGeo(pp){
+  const g=emGeoPng(pp),hr=partRect(pp,'cabeza')||partRect(pp,'cuerpo'),br=partRect(pp,'cuerpo')||hr;
+  const hx=hr?(hr.x0+hr.x1)/2:0,R=hr?(hr.x1-hr.x0)/2*.9:(pp.w||400)/4;
+  const eyes=(g.eyes&&g.eyes.length>=2?g.eyes.slice(0,2):[{x:hx-R*.35},{x:hx+R*.35}]).sort((a,b)=>a.x-b.x);
+  const arm=k=>{const v=armPivots(pp,k);return v?v.sh.x:null;},foot=k=>{const r=partRect(pp,'pie'+k);return r?(r.x0+r.x1)/2:null;};
+  return {hx,R,eyes,mx:g.mouth?g.mouth.x:hx,bx:br?(br.x0+br.x1)/2:hx,armA:arm('A'),armB:arm('B'),footA:foot('A'),footB:foot('B'),far:Math.abs(TW.s)>.25?(TW.s>0?'B':'A'):''};
+}
+// algo de la cara en x (pixeles de la marioneta), girado sobre la cabeza de centro hx
+function pngTw(c,hx,x,R,fn,o){c.save();c.translate(hx,0);twDo(c,x-hx,R,()=>{c.translate(-hx,0);fn();},o);c.restore();}
+// la mitad izquierda (j=0) o derecha (j=1) de una pieza que trae los dos ojos o las dos cejas
+function pngHalf(c,hx,j,fn){const B=1e5;c.save();c.beginPath();c.rect(j?hx:hx-B,-B,B,2*B);c.clip();fn();c.restore();}
+// orejas o branquias (ladoA = derecho, ladoB = izquierdo): al voltear la del otro lado se va atrás de la cabeza
+function pngLado(c,pp,G,k,front){
+  const key='lado'+k;if(!hasSlot(pp,key)) return;const r=partRect(pp,key);if(!r) return;
+  if(!TW){if(!front) drawPart(c,pp,key);return;}
+  // siempre detrás de la cabeza: así basta con recortarlas de la cabeza (el pedazo que tapaba la cabeza no existe)
+  if(front) return;const s=k==='A'?-1:1,ax=s<0?r.x1:r.x0,q=twP(ax-G.hx,-.25*G.R);
+  const d=s*.94*TW.c-.45*TW.s,sx=Math.abs(d)<.55?(Math.sign(d)||s)*.58:d/.94;
+  c.save();c.translate(G.hx+q[0],0);c.scale(sx/s,1);c.translate(-ax,0);drawPart(c,pp,key);c.restore();
+}
 function drawPuppetInner(c,ch,po,tilt,arms,fx){
+  const y=po.yaw||0;twSet(ch.flip?-y:y,.7);
+  try{drawPuppetInner0(c,ch,po,tilt,arms,fx);}finally{TW=null;}
+}
+function drawPuppetInner0(c,ch,po,tilt,arms,fx){
   const pp=ch.puppet,ref=pp.h||400,ex=po.ex;
   if(!Object.keys(pp.slots).some(k=>hasSlot(pp,k))){
     const w=pp.w||400;c.save();c.setLineDash([ref*.03,ref*.02]);c.strokeStyle='rgba(38,150,214,.9)';c.lineWidth=ref*.008;c.strokeRect(-w/2,-ref/2,w,ref);c.setLineDash([]);
@@ -3090,13 +3206,17 @@ function drawPuppetInner(c,ch,po,tilt,arms,fx){
   const gz=po.gaze||{x:0,y:0},open=pk.eyes&&pk.eyes!=='ojosCerrados'&&!(ex.happy>.5)&&!(pk.eyes.includes(':')&&/feliz|guino/.test(pk.eyes)),hasPup=hasSlot(pp,'pupilas');
   const eSt=po.ojos!=null&&po.ojos!==''?po.ojos:((EXPR[po.exKey]||{}).ojos||''),spEye=!!eSt&&eSt!=='felices'&&!(eSt==='cerrados'&&(pk.eyes==='ojosCerrados'||pk.head==='cabezaCerrada'));let EG=null;const eg=()=>EG||(EG=emGeoPng(pp));
   const order=layerOrder(pp);let lastHead=-1;order.forEach((k,i)=>{if(HEAD_LAYERS[k]) lastHead=i;});
+  const G=TW?pngTurnGeo(pp):null,shift=(x,fn)=>{if(!G||x==null){fn();return;}c.save();c.translate((x-G.bx)*(TW.c-1),0);fn();c.restore();};
   if(A) accDraw(c,A.body.back,F,0,lw);
   order.forEach((L,i)=>{
-    if(L==='pieA'||L==='pieB'){drawPuppetFoot(c,pp,fx,A,lw,L.slice(-1));return;}
-    if(L==='brazoA'||L==='brazoB'){if(!front.includes(L.slice(-1))) drawPuppetArm(c,pp,arms,A,lw,L.slice(-1));return;}
+    if(L==='pieA'||L==='pieB'){const k=L.slice(-1);shift(G&&G['foot'+k],()=>drawPuppetFoot(c,pp,fx,A,lw,k));return;}
+    if(L==='brazoA'||L==='brazoB'){const k=L.slice(-1);if(!front.includes(k)&&!(G&&G.far===k)) shift(G&&G['arm'+k],()=>drawPuppetArm(c,pp,arms,A,lw,k));return;}
     if(L==='cola'){drawTail(c,pp,po);return;}
-    if(L==='cuerpo'){drawPart(c,pp,'cuerpo');if(A&&A.body.clip.length) drawClipOverlay(c,pp,A.body.clip,F,lw);if(A) accDraw(c,A.body.front,F,0,lw);return;}
+    // girado hacia el otro lado, el cuerpo se refleja (así la cola, si la trae dibujada, queda atrás)
+    if(L==='cuerpo'&&G){if(G.far&&!front.includes(G.far)) shift(G['arm'+G.far],()=>drawPuppetArm(c,pp,arms,A,lw,G.far));c.save();c.translate(G.bx,0);c.scale(twW(.85)*(TW.s<-.05?-1:1),1);c.translate(-G.bx,0);}
+    if(L==='cuerpo'){drawPart(c,pp,'cuerpo');if(A&&A.body.clip.length) drawClipOverlay(c,pp,A.body.clip,F,lw);if(A) accDraw(c,A.body.front,F,0,lw);if(G) c.restore();return;}
     c.save();headT();
+    const run=()=>{
     if(L==='detras') drawPart(c,pp,'detras');
     else if(L==='cabeza'){if(A) accDraw(c,A.head.back,F,0,lw);drawPart(c,pp,spEye&&pk.head==='cabeza'&&hasSlot(pp,'cabezaSinOjos')?'cabezaSinOjos':pk.head);}
     else if(L==='ojos'&&hasVecEyes(pp)){const m=grpMat(pp,'ojosVec'),u=vecUnit(pp),V=pp.veyes;c.save();c.transform(m.a,m.b,m.c,m.d,m.e,m.f);if(PE_REC){const X=((V.sep||.62)+(V.r||.3)*1.2)*u,Y=(V.r||.3)*u;PE_REC.push({k:'ojosVec',M:c.getTransform(),box:[-X,-Y*2.6,X,Y*1.3]});}drawVecEyes(c,u,V,Object.assign({},po,{ex}),c.filter&&c.filter!=='none'?c.filter:'');c.restore();}
@@ -3106,6 +3226,15 @@ function drawPuppetInner(c,ch,po,tilt,arms,fx){
     else if(L==='boca'){if(hasVecMouth(pp)){const m=grpMat(pp,'bocaVec'),f1=c.filter;c.save();if(f1&&f1!=='none') c.filter='none';c.transform(m.a,m.b,m.c,m.d,m.e,m.f);const u=vecUnit(pp);if(PE_REC) PE_REC.push({k:'bocaVec',M:c.getTransform(),box:[-.72*u,-.45*u,.72*u,.6*u]});drawStyleMouth(c,u,pp.vmouth.style,pp.vmouth.col,po);c.restore();}else drawPart(c,pp,pk.mouth);}
     else if(L==='extra') drawPart(c,pp,pk.extra);
     else if(L==='encima') drawPart(c,pp,'encima');
+    };
+    if(L==='cabeza'){const G2=G||{};pngLado(c,pp,G2,'A',false);pngLado(c,pp,G2,'B',false);if(G){c.save();c.translate(G.hx,0);c.scale(twW(.9),1);c.translate(-G.hx,0);run();c.restore();}else run();if(hasSlot(pp,'cachetes')){if(G) for(const j of [0,1]) pngTw(c,G.hx,G.eyes[j].x,G.R,()=>pngHalf(c,G.hx,j,()=>drawPart(c,pp,'cachetes')),{min:.45,D:.9*G.R});else drawPart(c,pp,'cachetes');}}
+    else if(!G) run();
+    else if(L==='ojos'||L==='pupilas'||L==='cejas') for(const j of [0,1]) pngTw(c,G.hx,G.eyes[j].x,G.R,()=>pngHalf(c,G.hx,j,run),{min:.45,D:.9*G.R});
+    else if(L==='boca') pngTw(c,G.hx,G.mx,G.R,run,{min:.4,D:.9*G.R});
+    else if(L==='extra') pngTw(c,G.hx,G.hx,G.R,run,{min:.55,D:.9*G.R});
+    else if(L==='detras'){c.save();c.translate(-TW.s*G.R*.15,0);run();c.restore();}
+    else if(L==='encima'){c.save();c.translate(G.hx+TW.s*G.R*.12,0);c.scale(twW(.92),1);c.translate(-G.hx,0);run();c.restore();}
+    else run();
     if(i===lastHead){if(po.gfx){const em=emOf(po);if(em.fx.length) drawEmotes(c,em.fx,eg(),po.t||0,po.exAge==null?1:po.exAge,'#1f1720');}if(A) accDraw(c,A.head.front,F,0,lw);}
     c.restore();
   });
@@ -3454,6 +3583,8 @@ function slotForName(name){
   // derecho = el del personaje (el que se ve a la izquierda)
   if((isArm||isFore)&&(L||R)) return (isFore?'antebrazo':'brazo')+(R?'A':'B');
   if(isFoot&&(L||R)) return 'pie'+(R?'A':'B');
+  if(has('lado','oreja','orejas','ear','ears','branquias','branquia')&&(L||R)) return 'lado'+(R?'A':'B');
+  if(has('cachetes','cachete','chapitas','mejillas','cheeks','blush')) return 'cachetes';
   if(has('cola','tail','caparazon','shell')) return 'cola';
   if(has('detras','atras','back','trasero')) return 'detras';
   if(has('cuerpo','body','torso')) return 'cuerpo';
@@ -4044,7 +4175,7 @@ function accBody(c,a,lw){
 }
 // ----- marcos de los personajes dibujados -----
 const PROC_ACC={ajolote:{crown:-.88,W:2.3,neck:.86,torso:1.45,B:2.1},gato:{crown:-.9,W:2.16,neck:.88,torso:1.45,B:1.9},robot:{crown:-.88,W:2,neck:.88,torso:1.6,B:1.64},calavera:{crown:-1.04,W:2,neck:.95,torso:1.5,B:2}};
-const BODY_PATH={ajolote:(c,u)=>ell(c,0,1.45*u,1.05*u,.8*u),gato:(c,u)=>ell(c,0,1.45*u,.95*u,.78*u),robot:(c,u)=>rr(c,-.82*u,.98*u,1.64*u,1.25*u,.2*u),calavera:(c,u)=>ell(c,0,1.5*u,1*u,.8*u)};
+const BODY_PATH={ajolote:(c,u)=>ell(c,0,1.45*u,1.05*u*twW(.85),.8*u),gato:(c,u)=>ell(c,0,1.45*u,.95*u*twW(.85),.78*u),robot:(c,u)=>rr(c,-.82*u,.98*u,1.64*u,1.25*u,.2*u),calavera:(c,u)=>ell(c,0,1.5*u,1*u*twW(.85),.8*u)};
 function procFrames(tpl,u){
   const P=PROC_ACC[tpl]||PROC_ACC.ajolote,f=(TPL[tpl]||TPL.ajolote).face;
   return {cabeza:{x:0,y:P.crown*u,ref:P.W*u},ojos:{x:0,y:f.eyeY*u,ref:2*f.eyeX*u},cara:{x:0,y:f.my*u,ref:P.W*u},cuello:{x:0,y:P.neck*u,ref:P.B*u},torso:{x:0,y:P.torso*u,ref:P.B*u}};
@@ -5004,7 +5135,7 @@ function actAt(ch,t){
 // ----- dónde está la mano (para que el objeto salga de ahí) -----
 function procHand(tpl,u,arms,k){
   const a=ARMS[tpl];if(!a) return null;const side=k==='A'?-1:1,q=arms[k],R=Math.PI/180,s1=q.sh*R,s2=(q.sh+q.el)*R;
-  const x1=side*a.sx*u+side*Math.sin(s1)*a.up*u,y1=a.sy*u+Math.cos(s1)*a.up*u;return {x:x1+side*Math.sin(s2)*a.lo*u,y:y1+Math.cos(s2)*a.lo*u,r:-side*s2};
+  const fs=twF(side),x1=side*a.sx*u*(TW?TW.c:1)+fs*Math.sin(s1)*a.up*u,y1=a.sy*u+Math.cos(s1)*a.up*u;return {x:x1+fs*Math.sin(s2)*a.lo*u,y:y1+Math.cos(s2)*a.lo*u,r:-(Math.sign(fs)||side)*s2};
 }
 function pngHand(pp,arms,k){
   const side=k==='A'?-1:1,up='brazo'+k,lo='antebrazo'+k,hu=hasSlot(pp,up),hl=hasSlot(pp,lo);if(!hu&&!hl) return null;
@@ -5014,7 +5145,7 @@ function pngHand(pp,arms,k){
 }
 function handWorld(ch,t,k,W,H){
   const X=charXf(ch,W,H,t);if(!X) return null;
-  const p=ch.tpl==='png'?pngHand(ch.puppet,X.arms,k):procHand(ch.tpl,X.u,X.arms,k);
+  let p;if(ch.tpl==='png') p=pngHand(ch.puppet,X.arms,k);else{const y=X.po.yaw||0;twSet(ch.flip?-y:y,ch.tpl==='robot'?.78:1);try{p=procHand(ch.tpl,X.u,X.arms,k);}finally{TW=null;}}
   const w=p?X.M.transformPoint({x:p.x,y:p.y}):X.M.transformPoint({x:0,y:0});
   return {x:w.x,y:w.y,u:X.u,X};
 }
@@ -5971,6 +6102,7 @@ function selSection(){
 function poseBlockFields(b,s){
   const o2=(ks,lab)=>ks.map(k=>`<option value="${esc(k)}"${k===b.p?' selected':''}>${esc(lab(k))}</option>`).join('');
   let h=`<label class="f"><span>Pose</span><select data-b="p" data-re="1"><optgroup label="Poses">${o2(POSE_KEYS,k=>POSES[k].label)}</optgroup><optgroup label="Acciones">${o2(ACT_KEYS,k=>ACTIONS[k].label)}</optgroup>${MYACT.length?`<optgroup label="Tus acciones">${o2(MYACT.map(a=>'u:'+a.id),poseLabel)}</optgroup>`:''}</select></label>`;
+  h+=fSelect('data-b','vista','Vista durante la pose',[['','Como esté'],...VISTAS.slice(1),['0','De frente']],b.vista==null?'':String(b.vista));
   const def=getAction(b.p);if(!def) return h;
   if(def.inter==='char'){const sc=cur();h+=fSelect('data-b','con','Con quién',[['','El más cercano'],...sc.chars.filter(c=>c.id!==s.obj&&!isBoca(c)).map(c=>[c.id,c.name])],b.con||'',true)+'<p class="note">Se acercan solos. Al ponerla, el otro también la hace al mismo tiempo.</p>';}
   if(def.inter==='prop'){const sc=cur();h+=fSelect('data-b','obj','Qué objeto toma',[['','(ninguno)'],...sc.props.filter(p=>p.kind==='img').map(p=>[p.id,p.name])],b.obj||'',true)+'<p class="note">Lo agarra a la mitad de la acción y ya no lo suelta en esta escena. Ponlo cerca de la mano.</p>';}
@@ -6037,6 +6169,7 @@ function charSections(ch){
    b+=fSelect('data-f','bstyle','Boca',[['',png?'Mis bocas PNG':'La de siempre'],...Object.keys(BOCA_STYLES).map(k=>[k,BOCA_STYLES[k].label])],cur0,true);
    if(cur0) b+=`<label class="f"><span>Color de boca</span><span class="val"><input type="color" data-f="bcol" value="${col||bocaCol(cur0)}"><button type="button" class="btn sm ghost" data-act="bcolReset">Normal</button></span></label>`+(png?'<p class="note">Acomódala en "Editar marioneta", sección Bocas.</p>':'');}
   {const sc=cur(),opts=[['auto','Al que está hablando'],['frente','A la cámara'],...[...sc.chars,...sc.props].filter(x=>x!==ch&&!isBoca(x)&&x.kind!=='fx').map(x=>[x.id,'A '+x.name])];b+=fSelect('data-f','look','Mira',opts,ch.look||'auto');}
+  b+=fSelect('data-f','vista','Vista',VISTAS,ch.vista==null?'':String(ch.vista))+fSelect('data-f','giro','Voltea solo',[['auto','Hacia quien mira y al caminar'],['caminar','Solo al caminar'],['no','No']],ch.giro||'auto');
   if(ch.tpl==='png') b+=fRange('data-f','phue','Tono',-180,180,ch.phue||0,'deg')+fRange('data-f','psat','Saturación',0,200,ch.psat==null?100:ch.psat,'pct')+fRange('data-f','pbri','Brillo',40,160,ch.pbri==null?100:ch.pbri,'pct')+(puppetFilter(ch)?'<div class="btns"><button type="button" class="btn sm ghost" data-act="pcolReset">Colores originales</button></div>':'<p class="note">Cambia el tono para hacer otra versión del mismo personaje.</p>');
   b+=`<div class="btns">${ch.tpl==='png'?'<button type="button" class="btn sm" data-act="editPuppet">Editar marioneta</button>':''}<button type="button" class="btn sm" data-act="vestidor">Accesorios</button><button type="button" class="btn sm" data-act="libSave">Guardar en biblioteca</button></div>`;
   h+=sec('char','Personaje',b);
