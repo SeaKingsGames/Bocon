@@ -1672,7 +1672,7 @@ function twS(x,R,D,flat){
 // dibuja fn con lo que está en x llevado a su lugar girado y angostado. o: {min: ancho mínimo, back: dibujarlo aunque quede atrás, D, flat}
 function twDo(c,x,R,fn,o){
   if(!TW){fn();return;}o=o||{};const q=twS(x,R,o.D,o.flat);
-  if(q.z<=-.02&&!o.back) return;const k=Math.max(o.min||0,q.k);if(k<=.015) return;
+  if(q.z<=(o.hideZ!=null?o.hideZ:-.02)&&!o.back) return;const k=Math.max(o.min||0,q.k);if(k<=.015) return;
   c.save();c.translate(q.x,0);c.scale(k,1);c.translate(-x,0);fn();c.restore();
 }
 // hacia dónde mira en el instante t (sin suavizar): la pose con vista, caminando (de perfil hacia donde va),
@@ -3168,11 +3168,14 @@ function layerOrder(pp){
 function puppetFilter(ch){const h=ch.phue||0,s=ch.psat==null?100:ch.psat,b=ch.pbri==null?100:ch.pbri;return !h&&s===100&&b===100?'':`hue-rotate(${h}deg) saturate(${s}%) brightness(${b}%)`;}
 // ----- giro de las marionetas PNG (2.5D) -----
 function pngTurnGeo(pp){
-  const g=emGeoPng(pp),hr=partRect(pp,'cabeza')||partRect(pp,'cuerpo'),br=partRect(pp,'cuerpo')||hr;
+  const g=emGeoPng(pp),hr=partRect(pp,'cabeza')||partRect(pp,'cuerpo');
   const hx=hr?(hr.x0+hr.x1)/2:0,R=hr?(hr.x1-hr.x0)/2*.9:(pp.w||400)/4;
   const eyes=(g.eyes&&g.eyes.length>=2?g.eyes.slice(0,2):[{x:hx-R*.35},{x:hx+R*.35}]).sort((a,b)=>a.x-b.x);
   const arm=k=>{const v=armPivots(pp,k);return v?v.sh.x:null;},foot=k=>{const r=partRect(pp,'pie'+k);return r?(r.x0+r.x1)/2:null;};
-  return {hx,R,eyes,mx:g.mouth?g.mouth.x:hx,bx:br?(br.x0+br.x1)/2:hx,armA:arm('A'),armB:arm('B'),footA:foot('A'),footB:foot('B'),far:Math.abs(TW.s)>.25?(TW.s>0?'B':'A'):''};
+  const pv=puppetPivot(pp),cr=hasSlot(pp,'cachetes')&&partRect(pp,'cachetes'),cq=cr?Math.min((cr.y1-cr.y0)*.8,(cr.x1-cr.x0)/4):0;
+  // cada cachete gira desde su propio centro (van más afuera que los ojos)
+  const cheeks=cr?[cr.x0+cq,cr.x1-cq]:eyes.map(e=>e.x);
+  return {hx,R,eyes,cheeks,mx:g.mouth?g.mouth.x:hx,bx:pv&&isFinite(pv.x)?pv.x:hx,armA:arm('A'),armB:arm('B'),footA:foot('A'),footB:foot('B'),far:Math.abs(TW.s)>.25?(TW.s>0?'B':'A'):''};
 }
 // algo de la cara en x (pixeles de la marioneta), girado sobre la cabeza de centro hx
 function pngTw(c,hx,x,R,fn,o){c.save();c.translate(hx,0);twDo(c,x-hx,R,()=>{c.translate(-hx,0);fn();},o);c.restore();}
@@ -3227,9 +3230,9 @@ function drawPuppetInner0(c,ch,po,tilt,arms,fx){
     else if(L==='extra') drawPart(c,pp,pk.extra);
     else if(L==='encima') drawPart(c,pp,'encima');
     };
-    if(L==='cabeza'){const G2=G||{};pngLado(c,pp,G2,'A',false);pngLado(c,pp,G2,'B',false);if(G){c.save();c.translate(G.hx,0);c.scale(twW(.9),1);c.translate(-G.hx,0);run();c.restore();}else run();if(hasSlot(pp,'cachetes')){if(G) for(const j of [0,1]) pngTw(c,G.hx,G.eyes[j].x,G.R,()=>pngHalf(c,G.hx,j,()=>drawPart(c,pp,'cachetes')),{min:.45,D:.9*G.R});else drawPart(c,pp,'cachetes');}}
+    if(L==='cabeza'){const G2=G||{};pngLado(c,pp,G2,'A',false);pngLado(c,pp,G2,'B',false);if(G){c.save();c.translate(G.hx,0);c.scale(twW(.9),1);c.translate(-G.hx,0);run();c.restore();}else run();if(hasSlot(pp,'cachetes')){if(G) for(const j of [0,1]) pngTw(c,G.hx,G.cheeks[j],G.R,()=>pngHalf(c,G.hx,j,()=>drawPart(c,pp,'cachetes')),{min:.45,D:.9*G.R,hideZ:.2});else drawPart(c,pp,'cachetes');}}
     else if(!G) run();
-    else if(L==='ojos'||L==='pupilas'||L==='cejas') for(const j of [0,1]) pngTw(c,G.hx,G.eyes[j].x,G.R,()=>pngHalf(c,G.hx,j,run),{min:.45,D:.9*G.R});
+    else if(L==='ojos'||L==='pupilas'||L==='cejas') for(const j of [0,1]) pngTw(c,G.hx,G.eyes[j].x,G.R,()=>pngHalf(c,G.hx,j,run),{min:.45,D:.9*G.R,hideZ:.15});
     else if(L==='boca') pngTw(c,G.hx,G.mx,G.R,run,{min:.4,D:.9*G.R});
     else if(L==='extra') pngTw(c,G.hx,G.hx,G.R,run,{min:.55,D:.9*G.R});
     else if(L==='detras'){c.save();c.translate(-TW.s*G.R*.15,0);run();c.restore();}
