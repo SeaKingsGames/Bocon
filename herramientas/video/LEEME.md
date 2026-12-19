@@ -49,6 +49,17 @@ with Bocon() as b:
 - `b.catalogo()`: las claves de gestos, poses, acciones, estilos de texto, fondos, imágenes y sonidos rápidos.
 - `b.js("código", arg)`: para todo lo que no tenga atajo (cámara, movimientos, varias escenas). Ahí están `S`, `cur()`, `newProp`, `fixMove`, etc.
 - `b.errores`: errores de la app durante la sesión.
+- `b.plantilla('podcast')`: pone una plantilla de video (fondo, muebles, personajes y cámara automática) y regresa `{nombre: id}`. Claves: `noticiero`, `podcast`, `consultorio`, `salon`, `banco`, `carcel`, `tierlist`, `calle`.
+- `b.guion(texto, audios=[...])`: del guion al video. Un renglón `NOMBRE: lo que dice` por cada vez que alguien habla (`(gesto)` al principio para pedir uno) y un audio por renglón, en orden. Cada renglón entra con lip-sync en su personaje, uno tras otro (sin silencios al principio ni al final), con subtítulos del color de cada quien y actuación automática. `voces={'GATO': ('esf', 'normal')}`, `quien={'GATO': id}`, `subtitulos='karaoke'` o `None`, `camara='cortes'`, `pausa=.25`. Sin `audios` usa Texto a voz de la app, que baja las voces de Hugging Face (en el sandbox suele estar bloqueado).
+
+```python
+with Bocon() as b:
+    b.nuevo('9:16')
+    b.plantilla('banco')
+    b.guion("CLIENTE: Vengo a sacar todo mi dinero.\nCAJERO: (feliz) Claro, ¿cuánto tiene?", audios=['01.mp3', '02.mp3'])
+    b.musica(estilo='tonta')
+    b.exportar('banco.mp4')
+```
 - `b.dialogo(audio, lineas, colores)`: un audio con varias voces. Cada línea va al personaje que la dice (solo él mueve la boca) y sus subtítulos salen de su color.
 - `b.mover(id, t0, t1, x=, y=, s=, o=)`: mueve, escala o desvanece un personaje o una imagen (pasa siempre x, y y s).
 - `b.desde_imagen('personaje.png', 'Nombre')`: arma una marioneta con «Marioneta desde una imagen» (PNG transparente o fondo verde).

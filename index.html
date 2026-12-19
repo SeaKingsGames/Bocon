@@ -792,6 +792,17 @@ details.rec-cat>.rec-grid{padding:0 10px 10px}
 .tts-prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:10px}
 .tts-prog>i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
 @media (max-width:720px){.tts-grid{grid-template-columns:minmax(0,1fr)}}
+.pl-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pl-grid.tall{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.pl-card{position:relative;gap:4px}
+.pl-th{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#111}
+.pl-grid.tall .pl-th{aspect-ratio:9/16}
+.pl-th img,.pgrid .pick .pl-th canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.g-map{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.g-row{display:grid;grid-template-columns:minmax(64px,.7fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center}
+.g-row b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-row select{min-width:0}
+@media (max-width:720px){.g-row{grid-template-columns:1fr 1fr;padding-bottom:6px;border-bottom:1px solid var(--line)}.g-row b{grid-column:1/-1}}
 .ve-knobs{display:flex;flex-direction:column;gap:7px;max-height:44vh;overflow:auto;padding-right:4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:8px}
 .ve-r{grid-template-columns:140px minmax(0,1fr) 64px}
 .chip.mine{border-style:dashed}
@@ -820,6 +831,7 @@ details.rec-cat>.rec-grid{padding:0 10px 10px}
       <div><button type="button" class="mbtn" data-menu="archivo" aria-expanded="false">Archivo</button>
         <div class="dd" data-dd="archivo" hidden>
           <button type="button" data-cmd="new">Proyecto nuevo</button>
+          <button type="button" data-cmd="plantillas">Plantilla de video…</button>
           <button type="button" data-cmd="open">Abrir proyecto…</button>
           <button type="button" data-cmd="save">Guardar proyecto en archivo</button>
           <button type="button" data-cmd="demo">Cargar el ejemplo</button>
@@ -837,6 +849,9 @@ details.rec-cat>.rec-grid{padding:0 10px 10px}
         </div></div>
       <div><button type="button" class="mbtn" data-menu="agregar" aria-expanded="false">Agregar</button>
         <div class="dd" data-dd="agregar" hidden>
+          <span class="lbl">Rápido</span>
+          <button type="button" data-cmd="plantillas">Plantilla de video…</button>
+          <button type="button" data-cmd="guion">Del guion al video…</button>
           <span class="lbl">En escena</span>
           <button type="button" data-cmd="addChar">Personaje…</button>
           <button type="button" data-cmd="addImg">Imagen…</button>
@@ -2228,7 +2243,7 @@ function newProp(kind,o){
   const base={id:'p'+uid(),kind,name:'Imagen',x:.5,y:.4,scale:1,rot:0,op:1,flip:false,layer:'frente',t0:0,t1:6,ent:'corte',anim:'ninguna',moves:[],hidden:false,locked:false,fold:false};
   if(kind==='texto') Object.assign(base,{name:'Texto',text:'Texto',font:'Onest',weight:700,color:'#ffffff',stroke:'#1b2a33',strokeW:.14,box:'',boxOp:.7,upper:false,wrap:9,ent:'pop'});
   if(kind==='fx') Object.assign(base,{name:'Efecto',fx:'confeti',amount:1,speed:1,spread:.35,color:'',ent:'fade',x:.5,y:.45});
-  if(kind==='subs') Object.assign(base,{name:'Subtítulos',text:'',words:[],sstyle:'tiktok',font:'Onest',weight:800,upper:true,color:'#ffffff',hl:'#ffe14d',stroke:'#000000',strokeW:.2,n:3,wrap:7.6,spcol:false,ent:'corte',y:.84});
+  if(kind==='subs') Object.assign(base,{screen:true,name:'Subtítulos',text:'',words:[],sstyle:'tiktok',font:'Onest',weight:800,upper:true,color:'#ffffff',hl:'#ffe14d',stroke:'#000000',strokeW:.2,n:3,wrap:7.6,spcol:false,ent:'corte',y:.84});
   if(kind==='globo') Object.assign(base,{name:'Globo',text:'¡Hola!',style:'oval',font:'Onest',weight:600,color:'#14110f',fill:'#ffffff',border:'#14110f',wrap:4.2,tail:{x:-1.3,y:1.5},bimg:null,ent:'pop',scale:.9});
   return Object.assign(base,o||{});
 }
@@ -2313,8 +2328,12 @@ function placeAt(o,t){
     if(t>m.t0){const dur=m.t1-m.t0,k=(t-m.t0)/dur;fx=moveFx(m.ease,k,dur,Math.sign(to.x-x));const e=fx.e;x+=(to.x-x)*e;y+=(to.y-y)*e;s+=(to.s-s)*e;op+=(to.o-op)*clamp(e,0,1);r+=(to.r-r)*e;}
     break;
   }
+  if(o.screen&&o.kind&&!SCR_IN){const k=scrCam(o,t);if(k){x=k.x+(x-.5)/k.z;y=k.y+(y-.5)/k.z;s/=k.z;}}
   return {x,y,s:Math.max(.02,s),o:clamp(op,0,1),r,fx};
 }
+// fijo en la pantalla (subtítulos, cintillos): se dibuja donde lo pusiste dentro del cuadro aunque la cámara se acerque o se mueva
+let SCR_IN=0;
+function scrCam(o,t){const sc=sceneOf(o);if(!sc||sc.camOn===false) return null;SCR_IN=1;try{const k=camAt(sc,t);return k.z!==1||k.x!==.5||k.y!==.5?k:null;}finally{SCR_IN=0;}}
 // transformación visible de un elemento (para pegarle otro encima)
 function findObj(id){for(const sc of S.scenes){const o=objIn(sc,id);if(o) return {o,sc};}return null;}
 function xfOf(par,t){
@@ -5873,7 +5892,8 @@ function propSections(p){
   const ents=Object.keys(ENTRIES).filter(k=>k!=='escribir'||isText(p)).map(k=>[k,ENTRIES[k]]);
   const whole=`<label class="f"><span>Toda la escena</span><span class="val"><input type="checkbox" data-f="whole" data-re="1"${p.whole?' checked':''}> <small class="muted">se queda hasta el final, aunque alargues la escena</small></span></label>`;
   const deco=p.kind==='img'?`<label class="f"><span>Decorado</span><span class="val"><input type="checkbox" data-f="set" data-re="1"${isSetPiece(p)?' checked':''}> <small class="muted">no se mueve: va en el grupo «Decorado» de la línea de tiempo</small></span></label>`:'';
-  h+=sec('ani','Aparición y animación',fSelect('data-f','ent','Aparece y se va',ents,p.ent)+fSelect('data-f','anim','Animación continua',optsOf(PROP_ANIM),p.anim)+whole+deco+`<p class="note mono">Visible ${tc(p.t0).join(':')} → ${p.whole?'final de la escena':tc(p.t1).join(':')}</p><p class="note">Arrastra los bordes de su barra en la línea de tiempo para decidir cuándo aparece y cuándo se va.</p>`);
+  const scr=p.kind!=='fx'?`<label class="f"><span>Fijo en la pantalla</span><span class="val"><input type="checkbox" data-f="screen" data-re="1"${p.screen?' checked':''}> <small class="muted">no se mueve ni crece con la cámara (subtítulos, cintillos, logos)</small></span></label>`:'';
+  h+=sec('ani','Aparición y animación',fSelect('data-f','ent','Aparece y se va',ents,p.ent)+fSelect('data-f','anim','Animación continua',optsOf(PROP_ANIM),p.anim)+whole+scr+deco+`<p class="note mono">Visible ${tc(p.t0).join(':')} → ${p.whole?'final de la escena':tc(p.t1).join(':')}</p><p class="note">Arrastra los bordes de su barra en la línea de tiempo para decidir cuándo aparece y cuándo se va.</p>`);
   h+=moveSection(p)+actSection(p);
   return h;
 }
@@ -5916,7 +5936,7 @@ function setField(o,f,el){
   if(f==='bcol'){if(o.tpl==='png'){if(o.puppet.vmouth) o.puppet.vmouth.col=v;}else o.bcol=v;return;}
   if(f==='amount'||f==='speed'||f==='spread'){o[f]=v/100;return;}
   if(f==='fxsize'){o.scale=v/100;return;}
-  if(f==='feet'||f==='ontop'||f==='whole'){o[f]=!!v;return;}
+  if(f==='feet'||f==='ontop'||f==='whole'||f==='screen'){o[f]=!!v;return;}
   if(f==='set'){o.set=!!v;if(v){const sc=sceneOf(o);sc.setOpen=sc.setOpen||false;}toast(v?o.name+' pasó al grupo Decorado':o.name+' ya tiene su propia fila');return;}
   if(f==='parent'){setParent(o,v||null,S.t);return;}
   if(f==='cl'||f==='cr'||f==='ct'||f==='cb'){const k=cropOf(o),key=f[1],opp={l:'r',r:'l',t:'b',b:'t'}[key];k[key]=Math.min(v/100,.95-k[opp]);o.crop=k;return;}
@@ -6031,6 +6051,7 @@ const CMDS={
   addChar:()=>openCharPicker(),addBoca:()=>openBocaPicker(),addFx:()=>openFxPicker(),vestir:()=>{const o=selObj();if(o&&!isProp(o)&&!isBoca(o)) openEditor(o,'acc');else toast('Selecciona un personaje para ponerle accesorios');},addImg:()=>openRecImgs(),addText:()=>openTextPicker(),addBubble:()=>openBubblePicker(),
   addVoice:()=>{const ch=charById(S.selObj)||cur().chars[0];if(!ch){toast('Primero agrega un personaje');return;}pickAudio('voice',ch.id);},
   addSubs:()=>openSubsModal(),
+  plantillas:()=>openPlantillas(),guion:()=>openGuion(),
   record:()=>openRecorder(),tts:()=>openTTS(),addSfx:()=>pickAudio('sfx',null),addMove:()=>addMove(),addCam:()=>openCamPicker(),addScene:()=>addScene(),
   viewCam:()=>setView('cam'),viewFull:()=>setView('full'),movie:()=>{closePicker();playMovie();},
   quickSfx:()=>openQuickSfx(),setSave:()=>saveSetModal(),setPick:()=>openSetPicker(),
@@ -6523,7 +6544,7 @@ cv.addEventListener('pointerdown',e=>{
       else tgt=obj;
       x0=tgt.x;y0=tgt.y;
     }
-    const [dx,dy]=dN(ev);tgt.x=clamp(x0+dx,-.4,1.4);tgt.y=clamp(y0+dy,-.3,1.4);dirty=true;
+    const [dx,dy]=dN(ev),kz=obj.screen&&isProp(obj)?(scrCam(obj,S.t)||FULL).z:1;tgt.x=clamp(x0+dx*kz,-.4,1.4);tgt.y=clamp(y0+dy*kz,-.3,1.4);dirty=true;
   },()=>{if(tgt||T) endEdit();});
 });
 cv.addEventListener('dblclick',e=>{const o=selObj();if(o&&isText(o)&&isPhone()){mobOpen('right','txt','Texto');setTimeout(()=>{const ta=insp.querySelector('textarea[data-f="text"]');if(ta){ta.focus();ta.select();}},260);return;}if(o&&isText(o)){$('#app').dataset.mtab='props';const ta=insp.querySelector('textarea[data-f="text"]');if(ta){ta.focus();ta.select();}}else if(o&&o.tpl==='png') openEditor(o);else if(o&&!isProp(o)&&!isBoca(o)) openEditor(o,'acc');});
@@ -8217,6 +8238,291 @@ insp.addEventListener('click',e=>{
   else clearAutoAct(cur());
 });
 
+// ===== Plantillas de video: escenas listas con fondo, muebles, personajes y cámara =====
+// Cada una trae un guion de ejemplo: al usarla se abre «Del guion al video» con ese guion para que lo cambies.
+// Posiciones: v = video vertical (9:16) y h = horizontal (16:9 y 1:1). x, y en la escena (0 a 1), s = tamaño, f = voltear.
+// z (opcional) = orden de las capas de atrás hacia adelante, con el id de cada cosa (lo que va enfrente del mostrador, por ejemplo).
+const PLANTILLAS=[
+  {k:'noticiero',label:'Noticiero',desc:'Presentador en el escritorio con cintillo',pro:1,fondo:'estudio',cam:'suave',subsY:{v:.27,h:.2},
+    chars:[{t:'robot',n:'Presentador',v:{x:.5,y:.6,s:1.9},h:{x:.5,y:.5,s:1}}],
+    imgs:[{k:'escritorio',v:{x:.5,y:.76,s:2.35},h:{x:.5,y:.79,s:1.3}}],
+    textos:[{p:'noticiero',text:'Última hora',v:{x:.5,y:.9,s:1.3},h:{x:.28,y:.9,s:1.1}}],
+    guion:'PRESENTADOR: ¡Buenas noches! Estas son las noticias más importantes del día.\nPRESENTADOR: En la colonia se acabaron los tacos antes de las nueve.\nPRESENTADOR: ¡No puede ser! Los vecinos ya están haciendo fila desde la mañana.'},
+  {k:'podcast',label:'Podcast de dos',desc:'Dos en el sillón platicando',fondo:'sala',cam:'cortes',
+    chars:[{t:'ajolote',n:'Ajolote',v:{x:.3,y:.62,s:1.55},h:{x:.36,y:.58,s:.95}},{t:'gato',n:'Gato',v:{x:.72,y:.62,s:1.55,f:1},h:{x:.64,y:.58,s:.95,f:1}}],
+    imgs:[{k:'casaSillonDeDosPlazas',v:{x:.5,y:.72,s:2.6},h:{x:.5,y:.72,s:1.6}}],
+    textos:[{p:'titulo',text:'El podcast',v:{x:.5,y:.13,s:2.3},h:{x:.5,y:.12,s:1.7}}],
+    guion:'AJOLOTE: ¡Hola a todos! Bienvenidos a un episodio más.\nGATO: Hoy vamos a hablar de algo muy serio.\nAJOLOTE: ¿De qué?\nGATO: De por qué los lunes llegan tan rápido.\nAJOLOTE: Jajaja, no manches, eso sí es un misterio.'},
+  {k:'consultorio',label:'Consultorio',desc:'Psicóloga y paciente en el diván',fondo:'oficina',cam:'cortes',
+    chars:[{t:'gato',n:'Psicóloga',v:{x:.74,y:.6,s:1.45,f:1},h:{x:.72,y:.56,s:.95,f:1}},{t:'ajolote',n:'Paciente',v:{x:.3,y:.66,s:1.45},h:{x:.32,y:.6,s:.95}}],
+    imgs:[{k:'casaDivan',v:{x:.32,y:.78,s:2.1},h:{x:.32,y:.78,s:1.25}},{k:'casaSillonCuero',v:{x:.76,y:.74,s:1.6},h:{x:.74,y:.74,s:1}}],
+    guion:'PSICÓLOGA: Cuéntame, ¿cómo te has sentido esta semana?\nPACIENTE: Pues bien, creo. Pero siento que el refri me juzga.\nPSICÓLOGA: Mmm, ¿y por qué crees que te juzga?\nPACIENTE: Porque lo abro cada cinco minutos y nunca hay nada nuevo.'},
+  {k:'salon',label:'Salón de clases',desc:'Maestra y alumno',fondo:'salonClases',cam:'cortes',
+    chars:[{t:'calavera',n:'Maestra',v:{x:.3,y:.6,s:1.5},h:{x:.3,y:.55,s:.95}},{t:'ajolote',n:'Alumno',v:{x:.72,y:.66,s:1.35,f:1},h:{x:.7,y:.6,s:.85,f:1}}],
+    guion:'MAESTRA: A ver, ¿quién me dice cuánto es dos más dos?\nALUMNO: ¿Cuatro?\nMAESTRA: ¡Muy bien! ¿Y cuánto es cuatro más cuatro?\nALUMNO: Maestra, eso no venía en el examen.'},
+  {k:'banco',label:'Ventanilla del banco',desc:'Cajero detrás del mostrador y cliente',fondo:'banco',cam:'cortes',
+    chars:[{id:'cajero',t:'robot',n:'Cajero',v:{x:.68,y:.6,s:1.45,f:1},h:{x:.64,y:.52,s:.95,f:1}},{id:'cliente',t:'gato',n:'Cliente',v:{x:.28,y:.7,s:1.55},h:{x:.3,y:.62,s:1}}],
+    imgs:[{id:'mostrador',k:'mostradorBanco',v:{x:.68,y:.79,s:1.7},h:{x:.66,y:.8,s:1.1}}],
+    z:['cajero','mostrador','cliente'],
+    guion:'CLIENTE: Buenas tardes, vengo a sacar todo mi dinero.\nCAJERO: Claro que sí. ¿Cuánto tiene en su cuenta?\nCLIENTE: Treinta y cinco pesos.\nCAJERO: Mmm, ¿se los doy en monedas o en billete?'},
+  {k:'carcel',label:'Celda de cárcel',desc:'Dos compañeros de celda',fondo:'celda',cam:'cortes',
+    chars:[{t:'calavera',n:'Calaverita',v:{x:.3,y:.64,s:1.5},h:{x:.36,y:.58,s:.95}},{t:'gato',n:'Gato',v:{x:.72,y:.64,s:1.5,f:1},h:{x:.64,y:.58,s:.95,f:1}}],
+    imgs:[{k:'charquito',v:{x:.52,y:.88,s:1.1},h:{x:.5,y:.88,s:.7}}],
+    guion:'GATO: ¿Y tú por qué estás aquí?\nCALAVERITA: Por robarme un pan.\nGATO: ¿Nada más por un pan?\nCALAVERITA: Era el pan de la panadería... completa.'},
+  {k:'tierlist',label:'Tier list',desc:'Acomoda cosas de la mejor a la peor',pro:1,fondo:'tierlist',subsY:{v:.64,h:.9},
+    chars:[{t:'ajolote',n:'Ajolote',v:{x:.8,y:.82,s:1.05,f:1},h:{x:.88,y:.7,s:.62,f:1}}],
+    guion:'AJOLOTE: Hoy vamos a acomodar los tacos del mejor al peor.\nAJOLOTE: Al pastor, obviamente, va hasta arriba.\nAJOLOTE: Y los de frijol... mejor ni hablemos.'},
+  {k:'calle',label:'Plática en la calle',desc:'Dos vecinos se encuentran',fondo:'calle',cam:'cortes',
+    chars:[{t:'ajolote',n:'Ajolote',v:{x:.3,y:.64,s:1.55},h:{x:.36,y:.58,s:.95}},{t:'gato',n:'Gato',v:{x:.72,y:.64,s:1.55,f:1},h:{x:.64,y:.58,s:.95,f:1}}],
+    guion:'AJOLOTE: ¡Oye, vecino! ¿Ya supiste lo que pasó?\nGATO: No, ¿qué pasó?\nAJOLOTE: Doña Mari ya abrió su puesto de tamales.\nGATO: ¡No manches! Vamos antes de que se acaben.'}
+];
+const plLado=()=>S.format==='9:16'?'v':'h';
+// ¿la escena está vacía? (así la plantilla se pone aquí y no en una escena nueva)
+function scVacia(sc){return !sc.props.length&&sc.chars.length<=1&&!sc.tracks.some(t=>t.clips.length)&&sc.chars.every(c=>!c.clips.length&&!c.exprs.length&&!c.poses.length&&!c.moves.length);}
+async function plantillaArmar(sc,P){
+  const L=plLado(),ids={};
+  const f=REC_FONDOS.find(x=>x.k===P.fondo);
+  if(f){const src=recFondoSrc(f);sc.bgImg=await recAsset(src,recFondoName(f,src));sc.bg='img';sc.recBg={k:f.k,src,id:sc.bgImg};addMedia(sc.bgImg,'img');}
+  for(const im of P.imgs||[]){
+    const it=REC_IMGS.find(x=>x.k===im.k);if(!it) continue;
+    const id=await recAsset(it.src,it.label+'.'+it.src.split('.').pop()),q=im[L];addMedia(id,'img');
+    const p=newProp('img',{aid:id,name:it.label.replace(/\s*\(va enfrente[^)]*\)/,''),x:q.x,y:q.y,scale:q.s,flip:!!q.f,t0:0,t1:6,ent:'corte',whole:true,layer:im.layer||it.layer||'frente'});
+    sc.props.push(p);ids[im.id||im.k]=p.id;
+  }
+  for(const c of P.chars){const q=c[L],ch=newChar(c.t,{name:c.n,x:q.x,y:q.y,scale:q.s,flip:!!q.f});sc.chars.push(ch);ids[c.id||c.n]=ch.id;}
+  for(const tx of P.textos||[]){
+    const q=tx[L],p=newProp('texto',Object.assign({},TEXT_PRESETS[tx.p]||{},{name:tx.text,text:tx.text,x:q.x,y:q.y,t0:0,t1:6,whole:true,ent:'corte',screen:true},q.s?{scale:q.s}:{}));
+    delete p.label;sc.props.push(p);
+  }
+  sc.z=P.z?P.z.map(k=>ids[k]).filter(Boolean).concat([...sc.chars,...sc.props].map(o=>o.id).filter(id=>!P.z.some(k=>ids[k]===id))):null;
+  if(sc.z){const back=sc.props.filter(p=>p.layer==='atras').map(p=>p.id);sc.z=back.concat(sc.z.filter(id=>!back.includes(id)));}
+  if(P.cam) sc.autocam=Object.assign({wide:true},sc.autocam||{},{mode:P.cam,z:P.camZ||1.3});
+  if(P.subsY) sc.subsY=P.subsY[L];
+  sc.plantilla=P.k;
+}
+async function plantillaUsar(k){
+  const P=PLANTILLAS.find(x=>x.k===k);if(!P) return null;
+  if(P.pro&&!isPro()){openPro('La plantilla «'+P.label+'»');return null;}
+  if(typeof playing!=='undefined'&&playing) pause();
+  let sc=cur();
+  if(scVacia(sc)){sc.name=P.label;sc.chars=[];sc.cams=[];delete sc.z;}
+  else{sc=newScene({name:P.label});S.scenes.splice(S.cur+1,0,sc);S.cur++;}
+  S.t=0;S.sel=null;S.selObj=null;
+  try{await plantillaArmar(sc,P);}catch(e){toast('No pude traer todo lo de la plantilla; revisa tu internet');}
+  refreshAll();save();return sc;
+}
+// miniatura: el fondo de Bocón con los personajes encima
+function plantillaMini(canvas,P){
+  const {c,w,h}=fitCanvas(canvas),L=plLado(),sc=newScene({camOn:false});
+  for(const ch of P.chars){const q=ch[L];sc.chars.push(newChar(ch.t,{x:q.x,y:q.y,scale:q.s,flip:!!q.f,seed:7}));}
+  try{drawScene(c,w,h,sc,.6,{transparent:true});}catch(e){}
+}
+function openPlantillas(){
+  const vert=S.format==='9:16';
+  openModal({title:'Plantillas de video',wide:true,
+    body:`<p class="note" style="margin-top:0">Elige una escena lista. Después escribes el guion y Bocón pone las voces, el lip-sync, la actuación y los subtítulos.</p>
+      <div class="pgrid pl-grid${vert?' tall':''}">${PLANTILLAS.map(P=>{const f=REC_FONDOS.find(x=>x.k===P.fondo);
+        return `<button type="button" class="pick pl-card" data-pk="${P.k}">${P.pro&&!isPro()?PRO_STAR:''}<span class="pl-th"><img src="${f?recFondoSrc(f):''}" alt="" loading="lazy"><canvas data-pl="${P.k}"></canvas></span>${esc(P.label)}<small>${esc(P.desc)}</small></button>`;}).join('')}</div>
+      <p class="note">Si la escena ya tiene cosas, la plantilla se pone en una escena nueva.</p>`,
+    actions:[{label:'Cerrar'}],
+    onOpen:c=>requestAnimationFrame(()=>c.querySelectorAll('canvas[data-pl]').forEach(x=>plantillaMini(x,PLANTILLAS.find(P=>P.k===x.dataset.pl)))),
+    onPick:async k=>{const P=PLANTILLAS.find(x=>x.k===k);const sc=await plantillaUsar(k);if(!sc) return;toast(`Plantilla «${P.label}» lista. Ahora escribe tu guion`);openGuion(P.guion);}});
+}
+
+// ===== Del guion al video: cada renglón «NOMBRE: lo que dice» se vuelve voz con lip-sync, actuación y subtítulos =====
+// Un gesto o una acción entre paréntesis al principio se pone en ese renglón: «GATO: (enojado) ¡Ya basta!».
+// Los renglones sin nombre los dice el mismo de antes. La voz sale de Texto a voz (Piper) o de un audio que ya tengas (lo usa el kit de video).
+const GUION_VOZ={ajolote:['mx','normal'],gato:['esf','normal'],robot:['es3','robot'],calavera:['mx2','normal']};
+const GUION_PAL={ajolote:/ajolot|axolot/,gato:/gat[oa]|michi/,robot:/robot/,calavera:/calaver|esquelet/};
+const GUION_KEY='bocon-guion';
+function guionCue(w){
+  const n=actNorm(w).trim(),ok=k=>isPro()||!REC_PRO.has(k);if(!n) return null;
+  const E=Object.keys(EXPR),A=[...POSE_KEYS,...Object.keys(ACTIONS)],lbl=k=>actNorm(EXPR[k]?EXPR[k].label:poseLabel(k));
+  let k=E.find(x=>actNorm(x)===n||lbl(x)===n);if(k) return ok(k)?{e:k}:null;
+  k=A.find(x=>actNorm(x)===n||lbl(x)===n);if(k) return ok(k)?{p:k}:null;
+  if(n.length>=4){k=E.find(x=>lbl(x).startsWith(n));if(k) return ok(k)?{e:k}:null;k=A.find(x=>lbl(x).startsWith(n));if(k) return ok(k)?{p:k}:null;}
+  return null;
+}
+function guionParse(text){
+  const out=[];let last=null;
+  for(const raw of String(text||'').replace(/\r/g,'').split('\n')){
+    let line=raw.trim(),name=null;if(!line) continue;
+    const m=line.match(/^([^:\s(\[][^:]{0,24}):\s*(.*)$/);
+    if(m&&m[1].trim().split(/\s+/).length<=3&&!/[.!?¡¿,"]/.test(m[1])){name=m[1].trim();line=m[2].trim();}
+    let ex=null,po=null;
+    for(;;){const d=line.match(/^[(\[]([^)\]]{1,30})[)\]]\s*/);if(!d) break;line=line.slice(d[0].length);const q=guionCue(d[1]);if(q&&q.e) ex=q.e;if(q&&q.p) po=q.p;}
+    if(!line) continue;
+    name=name||last||'';last=name;out.push({name,text:line,ex,po});
+  }
+  return out;
+}
+// nombre bonito para un personaje nuevo: «AJOLOTE» → «Ajolote»
+const guionNombre=n=>n&&n===n.toUpperCase()?n.toLowerCase().replace(/(^|\s)\S/g,s=>s.toUpperCase()):n||'Personaje';
+// quién dice cada nombre: un personaje de la escena (c:id) o uno nuevo (n:plantilla); y con qué voz y efecto
+function guionMap(sc,names,prev){
+  prev=prev||{};const map={},usados=new Set(),voces=new Set(),chs=sc.chars;
+  const tplOf=n=>PROC_TPLS.find(t=>GUION_PAL[t].test(actNorm(n)));
+  for(const n of names){
+    const p=prev[n];let who=null;
+    if(p&&(p.who.startsWith('n:')||chs.some(c=>'c:'+c.id===p.who))){map[n]=Object.assign({},p);usados.add(p.who);voces.add(p.v);continue;}
+    let ch=chs.find(c=>!usados.has('c:'+c.id)&&actNorm(c.name)===actNorm(n));
+    const t=tplOf(n);
+    if(!ch&&t) ch=chs.find(c=>!usados.has('c:'+c.id)&&c.tpl===t);
+    if(!ch&&!t) ch=chs.find(c=>!usados.has('c:'+c.id)&&!names.some(o=>o!==n&&actNorm(o)===actNorm(c.name)));
+    if(ch) who='c:'+ch.id;
+    else{const libres=PROC_TPLS.filter(x=>!chs.some(c=>c.tpl===x)&&![...usados].includes('n:'+x));who='n:'+(t&&!usados.has('n:'+t)?t:libres[0]||t||'ajolote');}
+    usados.add(who);
+    const tpl=who.startsWith('n:')?who.slice(2):(chs.find(c=>'c:'+c.id===who)||{}).tpl,ch2=who.startsWith('c:')&&chs.find(c=>'c:'+c.id===who);
+    let [v,fx]=GUION_VOZ[tpl]||['mx','normal'];if(ch2&&ch2.vfx) fx=ch2.vfx;else if(ch2&&/\blito\b/i.test(ch2.name)) fx='lito';
+    if(voces.has(v)){const otra=TTS_VOICES.find(x=>x.id!=='lite'&&!voces.has(x.id));if(otra) v=otra.id;}
+    voces.add(v);map[n]={who,v,fx};
+  }
+  return map;
+}
+// quita el silencio del final (y deja poquito al principio) para que la plática no se sienta lenta
+function guionRecorta(pcm,sr){
+  let a=0,b=pcm.length-1;const th=.02;
+  while(a<b&&Math.abs(pcm[a])<th) a++;while(b>a&&Math.abs(pcm[b])<th) b--;
+  a=Math.max(0,a-Math.round(sr*.04));b=Math.min(pcm.length,b+Math.round(sr*.12));
+  return pcm.slice(a,b);
+}
+// acomoda a los personajes nuevos cuando la escena no tenía a nadie
+function guionAcomoda(list){
+  const n=list.length,v=S.format==='9:16';
+  list.forEach((c,i)=>{c.x=(i+1)/(n+1);c.y=v?.64:.56;c.scale=(v?1.55:.95)*(n>=4?.75:n===3?.85:1);c.flip=n>1&&i>=n/2;});
+}
+// lo hace todo. lineas = [{name,text,ex,po,aid?}]; map = guionMap(); o = opciones. Regresa {chars, subs, t0, t1}
+async function guionHacer(sc,lineas,map,o,on){
+  o=Object.assign({pausa:.25,vel:1,actuar:true,subs:true,estilo:'tiktok',cam:null,t:null},o||{});
+  const say=m=>on&&on(m),chOf={},nuevos=[],habia=sc.chars.length;
+  for(const n of Object.keys(map)){
+    const m=map[n];let ch=m.who.startsWith('c:')&&sc.chars.find(c=>'c:'+c.id===m.who);
+    if(!ch){const t=m.who.slice(2);ch=newChar(TPL[t]?t:'ajolote',{name:guionNombre(n)});sc.chars.push(ch);nuevos.push(ch);}
+    if(m.fx) ch.vfx=m.fx;chOf[n]=ch;
+  }
+  if(nuevos.length&&!habia) guionAcomoda(nuevos);
+  else for(const ch of nuevos){ch.x=.5;ch.y=S.format==='9:16'?.64:.56;ch.scale=S.format==='9:16'?1.4:.9;}
+  let t=o.t;if(t==null){t=.3;for(const c of sc.chars) for(const k of c.clips) t=Math.max(t,clipEnd(k)+o.pausa);}
+  const t0=t,hechos=[];
+  for(let i=0;i<lineas.length;i++){
+    const L=lineas[i],ch=chOf[L.name]||chOf[Object.keys(chOf)[0]],m=map[L.name]||{};
+    let aid=L.aid;
+    if(!aid){
+      say({msg:`Voz ${i+1} de ${lineas.length}: ${ch.name}…`,a:i,b:lineas.length});
+      const r=await ttsSynth(L.text,m.v||'mx',o.vel,x=>{if(x&&x.b>1e5) say(x);});
+      const pcm=guionRecorta(r.pcm,r.sr),name='Voz: '+ch.name+' · '+(L.text.length>26?L.text.slice(0,24)+'…':L.text);
+      aid=await importAudioFile(new File([wavBytes(pcm,r.sr)],name+'.wav',{type:'audio/wav'}));S.audio[aid].name=name;
+    }
+    addMedia(aid,'aud');
+    const c=addVoiceClip(ch,aid,t);if(vfxOf(ch.vfx)) vfxPrep(S.audio[aid],ch.vfx);
+    hechos.push({L,ch,c});t=clipEnd(c)+o.pausa;
+    // gesto o acción que pediste entre paréntesis (no es automático: la actuación automática no lo cambia)
+    if(L.ex) laneAdd(ch.exprs,{id:'e'+uid(),e:L.ex,t0:snap(c.start),t1:snap(clipEnd(c)+.2)});
+    if(L.po&&!isBoca(ch)){const d=getAction(L.po),len=d?d.dur:Math.min(2.4,Math.max(1.2,clipLen(c)));laneAdd(ch.poses,{id:'o'+uid(),p:L.po,t0:snap(c.start),t1:snap(c.start+len)});}
+  }
+  // palabras de cada renglón sobre su propia voz
+  say({msg:'Acomodando subtítulos y actuación…'});
+  const words=[];
+  for(const h of hechos){
+    const ws=subsParse(h.L.text);if(!ws.length) continue;const runs=voiceRuns(sc).filter(r=>r.clip===h.c.id);
+    if(!(runs.length&&subsAlign(ws,runs))){const a=h.c.start+.04,b=clipEnd(h.c)-.04,tot=ws.reduce((s,w)=>s+w.s,0);let x=a;for(const w of ws){const d=(b-a)*w.s/tot;w.t0=x;w.t1=x+d;x+=d;}}
+    ws.forEach(w=>{w.sp=h.ch.id;w.le=0;});ws[ws.length-1].le=1;words.push(...ws);
+  }
+  // un solo bloque de subtítulos del guion en la escena: si ya había, se le suman los renglones nuevos
+  let p=sc.props.find(q=>q.kind==='subs'&&q.guion);const abs=[];
+  if(p) for(const w of p.words||[]) abs.push({w:w.w,t0:p.t0+w.a,t1:p.t0+w.b,sp:w.sp,pe:w.pe||0,le:w.le||0});
+  for(const w of words) abs.push({w:w.w,t0:w.t0,t1:w.t1,sp:w.sp,pe:w.pe||0,le:w.le||0});
+  abs.sort((x,y)=>x.t0-y.t0);
+  if(abs.length){
+    const v=S.format==='9:16';
+    if(!p){p=newProp('subs',{name:'Subtítulos del guion',x:.5,y:sc.subsY!=null?sc.subsY:v?.3:S.format==='1:1'?.84:.86});subsDefaults(p,o.estilo);p.spcol=true;p.guion=1;sc.props.push(p);}
+    else if(o.estilo&&o.estilo!==p.sstyle) subsDefaults(p,o.estilo);
+    p.t0=Math.max(0,abs[0].t0-.04);p.t1=abs[abs.length-1].t1+.7;p.whole=false;
+    p.words=abs.map(w=>({w:w.w,a:Math.round((w.t0-p.t0)*1000)/1000,b:Math.round((w.t1-p.t0)*1000)/1000,sp:w.sp,pe:w.pe,le:w.le}));
+    p.text=(p.text?p.text+'\n':'')+hechos.map(h=>h.ch.name+': '+h.L.text).join('\n');
+    p.hidden=!o.subs;
+    if(o.actuar) autoAct(sc,p,true);
+  }
+  if(o.cam) sc.autocam=Object.assign({z:1.3,wide:true},sc.autocam||{},{mode:o.cam});
+  return {chars:Object.fromEntries(Object.entries(chOf).map(([n,c])=>[n,c.id])),subs:p&&p.id,t0,t1:t};
+}
+// ----- ventana -----
+let GM=null;
+function guionPrefs(o){try{if(o) localStorage.setItem(GUION_KEY,JSON.stringify(o));else return JSON.parse(localStorage.getItem(GUION_KEY)||'{}');}catch(_){return {};}}
+function openGuion(pre){
+  const sc=cur(),st=guionPrefs(),txt=pre!=null?pre:(st.txt||''),multi=n=>n>1;
+  GM={map:{},busy:false};
+  const body=`<label class="sub-lbl" for="gTxt">Tu guion</label>
+    <textarea id="gTxt" class="sub-txt" rows="7" maxlength="6000" placeholder="Un renglón por cada vez que alguien habla:&#10;AJOLOTE: ¡Hola! ¿Ya viste lo que pasó?&#10;GATO: (sorprendido) No, ¿qué pasó?&#10;AJOLOTE: ¡Se acabaron los tacos!">${esc(txt)}</textarea>
+    <div class="sub-lbl">Quién lo dice y con qué voz</div><div id="gMap" class="g-map"></div>
+    <div class="tts-grid">
+      <label class="f"><span>Subtítulos</span><select id="gSub"><option value="">Sin subtítulos</option>${Object.keys(SUB_STYLES).map(k=>`<option value="${k}"${k===(st.sub==null?'tiktok':st.sub)?' selected':''}>${SUB_STYLES[k].label}</option>`).join('')}</select></label>
+      <label class="f"><span>Cámara</span><select id="gCam">${[['','Como está'],...AC_MODES].map(([k,l])=>`<option value="${k}">${esc(l.split(':')[0])}</option>`).join('')}</select></label>
+      <label class="f"><span>Pausa entre renglones</span><span class="val"><input type="range" id="gPau" min="0" max="100" step="5" value="${Math.round((st.pausa==null?.25:st.pausa)*100)}"><output id="gPauO"></output></span></label>
+      <label class="f"><span>Velocidad de las voces</span><span class="val"><input type="range" id="gSpd" min="70" max="150" step="5" value="${Math.round((st.vel||1)*100)}"><output id="gSpdO"></output></span></label>
+    </div>
+    <label class="chk sub-chk"><input type="checkbox" id="gAct"${st.actuar===false?'':' checked'}> <span><b>Que actúen solos</b><small>Gestos y movimientos según lo que dicen. También puedes pedirlos: «GATO: (enojado) ¡Ya basta!» o «AJOLOTE: (saludar) ¡Hola!».</small></span></label>
+    <div class="ve-play"><small class="muted" id="gNote"></small></div>
+    <div class="tts-prog" id="gProg" hidden><i></i></div>
+    <p class="note">Las voces se generan aquí mismo, en tu compu (la primera vez se descargan). Cada renglón entra con lip-sync en el personaje que lo dice, uno después de otro${sc.chars.some(c=>c.clips.length)?', después de lo que ya hay en esta escena':''}.${isPro()?'':` Con el plan gratis, cada renglón puede tener hasta ${TTS_FREE} letras y caben ${FREE_CHARS} personajes por escena.`}</p>`;
+  openModal({title:'Del guion al video',wide:true,body,
+    actions:[{label:'Cancelar'},{label:'Hacer el video',cls:'primary',keep:true,id:'gGo',run:()=>guionGo()}],
+    onOpen:c=>{
+      const sl=(i,o,f)=>{const a=$(i),b=$(o),u=()=>{b.textContent=f(+a.value);};a.oninput=u;u();};
+      sl('#gPau','#gPauO',v=>(v/100).toFixed(2)+' s');sl('#gSpd','#gSpdO',v=>v+'%');
+      const n=guionParse(txt).map(l=>l.name).filter((x,i,a)=>a.indexOf(x)===i).length;$('#gCam').value=st.cam!=null?st.cam:(acOn(sc)?'':multi(n)?'cortes':'');
+      let tm=0;$('#gTxt').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(guionRows,250);});
+      $('#gMap').addEventListener('change',e=>{const s=e.target.closest('select[data-gn]');if(!s) return;const m=GM.map[s.dataset.gn];if(!m) return;m[s.dataset.gf]=s.value;
+        if(s.dataset.gf==='who'){const t=s.value.startsWith('n:')?s.value.slice(2):(sc.chars.find(x=>'c:'+x.id===s.value)||{}).tpl;const d=GUION_VOZ[t];if(d){m.fx=d[1];guionRows();}}});
+      guionRows();setTimeout(()=>{const t=$('#gTxt');if(t&&!isPhone()&&!t.value) t.focus();},60);
+    },
+    onClose:()=>{const t=$('#gTxt');if(t&&!GM.done) guionPrefs(Object.assign(guionPrefs(),{txt:t.value}));GM=null;}});
+}
+function guionRows(){
+  if(!GM) return;const sc=cur(),lines=guionParse($('#gTxt').value),names=lines.map(l=>l.name).filter((x,i,a)=>a.indexOf(x)===i);
+  GM.map=guionMap(sc,names,GM.map);
+  const box=$('#gMap');
+  if(!names.length){box.innerHTML='<p class="note" style="margin:0 0 10px">Escribe el guion: aquí aparece cada personaje para elegir su voz.</p>';guionNote(lines);return;}
+  const opt=(v,l,sel)=>`<option value="${v}"${v===sel?' selected':''}>${esc(l)}</option>`;
+  box.innerHTML=names.map(n=>{const m=GM.map[n];
+    const who=`<optgroup label="En la escena">${sc.chars.map(c=>opt('c:'+c.id,c.name,m.who)).join('')}</optgroup><optgroup label="Nuevo">${PROC_TPLS.map(t=>opt('n:'+t,TPL[t].label+' nuevo',m.who)).join('')}</optgroup>`;
+    return `<div class="g-row"><b title="${esc(n)}">${esc(n||'(sin nombre)')}</b>
+      <select data-gn="${esc(n)}" data-gf="who" aria-label="Personaje de ${esc(n)}">${who}</select>
+      <select data-gn="${esc(n)}" data-gf="v" aria-label="Voz de ${esc(n)}">${TTS_VOICES.map(v=>opt(v.id,v.label,m.v)).join('')}</select>
+      <select data-gn="${esc(n)}" data-gf="fx" aria-label="Efecto de voz de ${esc(n)}">${vfxOptions(m.fx)}</select></div>`;}).join('');
+  guionNote(lines);
+}
+function guionNote(lines){
+  const n=$('#gNote');if(!n) return;const d=lines.reduce((s,l)=>s+l.text.length,0);
+  n.textContent=lines.length?`${lines.length} ${lines.length===1?'renglón':'renglones'} · unos ${Math.max(1,Math.round(d/14))} s de voz`:'';
+}
+function guionProg(m){
+  const p=$('#gProg'),n=$('#gNote');if(!p) return;if(!m){p.hidden=true;return;}
+  p.hidden=false;const k=m.b?Math.max(0,Math.min(1,m.a/m.b)):0;p.firstElementChild.style.width=(k*100).toFixed(1)+'%';
+  if(n) n.textContent=m.msg+(m.b>1e5?` ${Math.round(m.a/1048576)} de ${Math.round(m.b/1048576)} MB`:'');
+}
+async function guionGo(){
+  if(!GM||GM.busy) return;const sc=cur(),txt=$('#gTxt').value,lines=guionParse(txt);
+  if(!lines.length){toast('Escribe tu guion: un renglón por cada vez que alguien habla');return;}
+  guionRows();const map=GM.map;
+  if(!isPro()){
+    const big=lines.find(l=>l.text.length>TTS_FREE);if(big){openPro('Renglones de más de '+TTS_FREE+' letras','Este es muy largo: «'+big.text.slice(0,40)+'…». Pártelo en dos renglones.');return;}
+    const nuevos=new Set(Object.values(map).filter(m=>m.who.startsWith('n:')).map(m=>m.who)).size;
+    if(sc.chars.filter(c=>!isBoca(c)).length+nuevos>FREE_CHARS){openPro('Tener más de '+FREE_CHARS+' personajes en la escena','O elige personajes que ya están en la escena.');return;}
+  }
+  const o={pausa:+$('#gPau').value/100,vel:+$('#gSpd').value/100,actuar:$('#gAct').checked,subs:!!$('#gSub').value,estilo:$('#gSub').value||'tiktok',cam:$('#gCam').value||null};
+  guionPrefs({txt,sub:$('#gSub').value,pausa:o.pausa,vel:o.vel,actuar:o.actuar,cam:$('#gCam').value});
+  GM.busy=true;const go=$('#gGo');if(go) go.disabled=true;if(typeof playing!=='undefined'&&playing) pause();
+  try{
+    const r=await guionHacer(sc,lines,map,o,guionProg);
+    GM.done=true;guionPrefs(Object.assign(guionPrefs(),{txt:''}));closeModal();S.t=r.t0;S.selObj=null;S.sel=null;refreshAll();save();
+    toast(`¡Listo! ${lines.length} ${lines.length===1?'renglón':'renglones'} con voz (${(r.t1-r.t0).toFixed(1)} s). Dale ▶ para verlo`);
+  }catch(e){
+    if(GM){GM.busy=false;if(go) go.disabled=false;}guionProg(null);refreshAll();save();
+    const m=e&&e.message||'';toast(navigator.onLine===false?'Sin internet: la primera vez hay que descargar las voces':'No pude generar las voces'+(m?' ('+m+')':'')+'. Lo que alcanzó a quedar se puede deshacer');
+  }
+}
+
 // ===== Marioneta desde una sola imagen =====
 // Subes un dibujo completo del personaje (de frente o 3/4, sin boca de preferencia) y la app:
 // quita el fondo, separa la cabeza del cuerpo siguiendo el contorno de la cabeza, rellena debajo del cuello,
@@ -9350,7 +9656,7 @@ function ptoolItems(){
     it.push(['cmd:del','Quitar','trash','danger'],'|');
   }
   if(!o){
-    it.push(['cmd:addChar','Personaje','user'],['cmd:addText','Texto','text'],['cmd:addSubs','Subtítulos','cc'],['cmd:addBubble','Globo','bubble'],['cmd:addImg','Imagen','image'],...(ctCanOpen(null)?[['cmd:cutout','Recortar objeto','cut']]:[]),['cmd:addBoca','Boca','mouth'],['cmd:addFx','Efectos','fx'],['cmd:addMeme','Memes','fx'],['cmd:quickSfx','Sonidos','music'],['cmd:addCam','Cámara','cam'],'|',
+    it.push(['cmd:plantillas','Plantillas','scene'],['cmd:guion','Guion','text'],['cmd:addChar','Personaje','user'],['cmd:addText','Texto','text'],['cmd:addSubs','Subtítulos','cc'],['cmd:addBubble','Globo','bubble'],['cmd:addImg','Imagen','image'],...(ctCanOpen(null)?[['cmd:cutout','Recortar objeto','cut']]:[]),['cmd:addBoca','Boca','mouth'],['cmd:addFx','Efectos','fx'],['cmd:addMeme','Memes','fx'],['cmd:quickSfx','Sonidos','music'],['cmd:addCam','Cámara','cam'],'|',
       ['sheet:scene','Escena','scene'],['cmd:recFondos','Fondos','image'],['cmd:setPick','Escenarios','book'],['left:scene','Capas','layers'],['left:media','Medios','folder'],['left:lib','Biblioteca','book'],['cmd:addScene','Nueva escena','plus']);
     return it;
   }
@@ -9443,7 +9749,7 @@ $('#leftBody').addEventListener('click',e=>{
 $('#btnMenu').onclick=()=>{
   const f=S.format,b=(k,l,on)=>`<button type="button" data-pk="${k}"${on?' class="on"':''}>${l}</button>`;
   openModal({title:'Menú',body:`<div class="mmenu">
-    <span class="lbl">Proyecto</span>${b('new','Proyecto nuevo')}${b('open','Abrir proyecto…')}${b('save','Guardar proyecto en archivo')}${b('demo','Cargar el ejemplo')}${b('export','Exportar video…')}${instCan()?b('install','Instalar Bocón como app'):''}
+    <span class="lbl">Proyecto</span>${b('new','Proyecto nuevo')}${b('plantillas','Plantilla de video…')}${b('guion','Del guion al video…')}${b('open','Abrir proyecto…')}${b('save','Guardar proyecto en archivo')}${b('demo','Cargar el ejemplo')}${b('export','Exportar video…')}${instCan()?b('install','Instalar Bocón como app'):''}
     <span class="lbl">Formato del video</span><div class="fmts">${b('fmt:16:9','16:9 horizontal',f==='16:9')}${b('fmt:9:16','9:16 vertical',f==='9:16')}${b('fmt:1:1','1:1',f==='1:1')}</div>
     <span class="lbl">Ver</span>${b('viewCam','Vista de cámara',S.view==='cam')}${b('viewFull','Escena completa (con el cuadro de cámara)',S.view==='full')}${b('movie','Reproducir película completa')}${b('theme',S.ui.theme==='light'?'Tema oscuro':'Tema claro')}${b('live','Modo en vivo')}
     <span class="lbl">Escenas</span>${b('addScene','Escena nueva')}${b('scene','Ajustes de esta escena')}</div>`,

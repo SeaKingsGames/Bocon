@@ -6,6 +6,7 @@
         ch = b.marioneta('ajolote')            # o la ruta de un .marioneta.json
         b.voz(ch, 'voz.mp3')
         b.subtitulos(ch, 'voz.palabras.json')  # sale de transcribir.py
+        # o con plantilla y guion: b.plantilla('podcast'); b.guion("AJOLOTE: ¡Hola!\\nGATO: ¿Qué onda?", audios=['01.mp3', '02.mp3'])
         b.musica(estilo='alegre')              # al final: dura lo que dure el video
         b.cuadros([1, 3, 5], 'cuadros/')
         b.exportar('video.mp4')               # o b.exportar_sin_fondo('lito.webm') para encimarlo en otro video
@@ -194,6 +195,54 @@ class Bocon:
             if ws: subs.append([self.subtitulos(ch, ws, desfase=desfase, color=colores.get(ch, '#ffe14d'), y=y), ws[0]['a'] + desfase])
         for (sid, _), (_, sig) in zip(subs, subs[1:]):  # que un subtítulo se quite cuando habla el siguiente
             self.js("const o=arg,p=cur().props.find(q=>q.id===o.id);p.t1=Math.min(p.t1,o.f);refreshAll();", {'id': sid, 'f': sig - .06})
+
+    # ---------- plantillas y guion ----------
+    def plantilla(self, clave):
+        """Pone una plantilla de video en la escena (o en una escena nueva si ya tiene cosas): fondo, muebles,
+        personajes acomodados y cámara. Claves: b.js("return PLANTILLAS.map(p=>p.k)"). Regresa {nombre: id_personaje}."""
+        r = self.js("""const sc=await plantillaUsar(arg);return sc?Object.fromEntries(sc.chars.map(c=>[c.name,c.id])):null;""", clave)
+        if r is None: raise ValueError('No existe la plantilla ' + clave)
+        return r
+
+    def guion(self, texto, audios=None, voces=None, quien=None, actuar=True, subtitulos='tiktok', camara=None,
+              pausa=.25, vel=1, t=None, recortar=True):
+        """Del guion al video: un renglón «NOMBRE: lo que dice» por cada vez que alguien habla ((gesto) al principio
+        para pedir uno). Cada renglón entra con lip-sync en su personaje, uno tras otro, con subtítulos del color de
+        cada quien y actuación automática.
+        audios = un archivo por renglón, en orden (las voces que hace Omar). Sin audios usa Texto a voz de la app,
+        que necesita bajar las voces de Hugging Face (en el sandbox suele estar bloqueado).
+        voces = {NOMBRE: 'mx'} o {NOMBRE: ('mx', 'robot')} (voz y efecto). quien = {NOMBRE: id_personaje o 'gato'}.
+        subtitulos = estilo ('tiktok', 'karaoke', 'caja', 'una', 'comic', 'clasico') o None para no mostrarlos.
+        camara = None (como está), 'off', 'suave' o 'cortes'. Regresa {chars: {NOMBRE: id}, subs, t0, t1}."""
+        lineas = self.js("return guionParse(arg);", texto)
+        if not lineas: raise ValueError('El guion está vacío')
+        if audios is not None:
+            if len(audios) != len(lineas):
+                raise ValueError(f'Son {len(lineas)} renglones y {len(audios)} audios')
+            tmp = tempfile.mkdtemp()
+            for i, (L, ruta) in enumerate(zip(lineas, audios)):
+                if recortar:  # sin silencio al principio ni al final, para que la plática no se sienta lenta
+                    limpio = os.path.join(tmp, f'renglon-{i}.wav')
+                    q = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04'
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', ruta, '-af', f'{q},areverse,{q},areverse,apad=pad_dur=0.1',
+                                    '-ar', '48000', '-ac', '1', limpio], check=True)
+                    ruta = limpio
+                L['aid'] = self._audio(ruta, os.path.basename(audios[i]))
+        nombres = list(dict.fromkeys(L['name'] for L in lineas))
+        mapa = self.js("return guionMap(cur(),arg);", nombres)
+        ids = self.js("return cur().chars.map(c=>[c.id,c.tpl]);")
+        for n, v in (voces or {}).items():
+            if n not in mapa: continue
+            if isinstance(v, (list, tuple)): mapa[n]['v'], mapa[n]['fx'] = v[0], v[1]
+            else: mapa[n]['v'] = v
+        for n, w in (quien or {}).items():
+            if n not in mapa: continue
+            mapa[n]['who'] = ('c:' + w) if any(w == i for i, _ in ids) else ('n:' + w)
+        o = {'pausa': pausa, 'vel': vel, 'actuar': actuar, 'subs': bool(subtitulos), 'estilo': subtitulos or 'tiktok',
+             'cam': camara, 't': t}
+        r = self.js("""const o=arg,r=await guionHacer(cur(),o.l,o.m,o.o);refreshAll();return r;""",
+                    {'l': lineas, 'm': mapa, 'o': o})
+        return r
 
     def catalogo(self):
         """Claves de todo lo que trae Bocón: gestos, poses, acciones, textos, fondos, imágenes y sonidos rápidos."""
