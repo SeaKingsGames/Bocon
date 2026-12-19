@@ -244,6 +244,20 @@ class Bocon:
                     {'l': lineas, 'm': mapa, 'o': o})
         return r
 
+    def postura(self, ch, clave):
+        """Postura base: 'sentado' (se acomoda solo en el sillón, silla o cama que tenga atrás; si no, en el piso),
+        'hincado', 'agacharse' o None (de pie). Las poses sin piernas (saludar, el celular…) se hacen sin pararse."""
+        self.js("const o=arg,ch=cur().chars.find(c=>c.id===o.ch);ch.base=o.k||'';refreshAll();", {'ch': ch, 'k': clave})
+
+    def accion(self, ch, clave, t0, t1=None, con=None, obj=None, **campos):
+        """Una acción en la línea de tiempo. Para 'abrazar', 'darMano' y 'chocarManos', con = id del otro (o el más
+        cercano); el otro también la hace al mismo tiempo. Para 'tomarObjeto', obj = id de la imagen (o la más cercana):
+        la agarra a la mitad y ya no la suelta en la escena. Regresa el id del bloque."""
+        return self.js("""const o=arg,ch=cur().chars.find(c=>c.id===o.ch),d=getAction(o.k);if(!d) throw new Error('No existe la acción '+o.k);
+            const b=Object.assign({id:'o'+uid(),p:o.k,t0:o.t0,t1:o.t1==null?o.t0+d.dur:o.t1},o.x);if(o.con) b.con=o.con;if(o.obj) b.obj=o.obj;
+            ch.poses.push(b);ch.poses.sort(byT0);interSetup(ch,b);refreshAll();return b.id;""",
+                       {'ch': ch, 'k': clave, 't0': t0, 't1': t1, 'con': con, 'obj': obj, 'x': campos})
+
     def catalogo(self):
         """Claves de todo lo que trae Bocón: gestos, poses, acciones, textos, fondos, imágenes y sonidos rápidos."""
         return self.js("""return {gestos:Object.keys(EXPR),poses:Object.keys(POSES),acciones:Object.keys(ACTIONS),

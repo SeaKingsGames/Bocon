@@ -60,6 +60,8 @@ with Bocon() as b:
     b.musica(estilo='tonta')
     b.exportar('banco.mp4')
 ```
+- `b.postura(ch, 'sentado')`: postura base (`sentado`, `hincado`, `agacharse` o `None`). Sentado se acomoda solo en el mueble que tenga atrás (sillón, silla, diván, cama); si no hay, en el piso.
+- `b.accion(ch, 'abrazar', 1.0, con=otro)`: acciones con otro personaje (`abrazar`, `darMano`, `chocarManos`: se acercan solos y el otro también la hace) o con un objeto (`tomarObjeto`, `obj=id_imagen`: lo agarra a la mitad y se lo queda). También sirve para `patada`, `proponer`, etc.
 - `b.dialogo(audio, lineas, colores)`: un audio con varias voces. Cada línea va al personaje que la dice (solo él mueve la boca) y sus subtítulos salen de su color.
 - `b.mover(id, t0, t1, x=, y=, s=, o=)`: mueve, escala o desvanece un personaje o una imagen (pasa siempre x, y y s).
 - `b.desde_imagen('personaje.png', 'Nombre')`: arma una marioneta con «Marioneta desde una imagen» (PNG transparente o fondo verde).

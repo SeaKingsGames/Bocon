@@ -1655,10 +1655,11 @@ const TPL={
     face:{kind:'beady',eyeX:.56,eyeY:-.12,r:.13,mx:0,my:.33,mw:.46,mh:.55,lw:.045,brows:true},
     pal:h=>({skin:hsl(h,70,80),line:hsl(h,35,26),gill:hsl(h+8,72,64),gillDark:hsl(h+8,50,46),belly:hsl(h,85,90),lid:hsl(h,70,80),cheek:hsl(h+10,90,62,.55),mouthBg:hsl(h,70,80)}),
     body(c,u,p){ell(c,0,1.45*u,1.05*u,.8*u);fill(c,p.skin);stroke(c,p.line,.045*u);ell(c,0,1.6*u,.6*u,.55*u);fill(c,p.belly);},
-    head(c,u,p){
+    head(c,u,p,po){
+      const P=po&&po.phys,tt=po&&po.t||0;
       for(const s of [-1,1]) for(let k=0;k<3;k++){
         const ang=[-.75,-.18,.38][k], len=[.6,.7,.58][k]*u;
-        c.save();c.translate(s*.86*u,(-.4+k*.3)*u);c.scale(s,1);c.rotate(ang);
+        c.save();c.translate(s*.86*u,(-.4+k*.3)*u);c.scale(s,1);c.rotate(ang+gillD(P,tt,s,k));
         ell(c,len*.5,0,len*.5,.13*u);fill(c,p.gill);stroke(c,p.gillDark,.03*u);
         c.beginPath();for(let i=1;i<5;i++){const x=len*i/5;c.moveTo(x,-.1*u);c.lineTo(x+.07*u,-.2*u);c.moveTo(x,.1*u);c.lineTo(x+.07*u,.2*u);}
         stroke(c,p.gillDark,.03*u);c.restore();
@@ -1670,10 +1671,14 @@ const TPL={
     face:{kind:'cat',eyeX:.42,eyeY:-.16,r:.2,mx:0,my:.46,mw:.26,mh:.6,lw:.035,brows:true},
     pal:h=>({fur:hsl(h,72,62),light:hsl(h,70,88),stripe:hsl(h,65,45),line:hsl(h,40,20),ear:hsl(345,70,82),nose:hsl(345,60,60),lid:hsl(h,72,62),eye:hsl(78,70,70),cheek:hsl(350,90,66,.45),mouthBg:hsl(h,70,88)}),
     body(c,u,p){ell(c,0,1.45*u,.95*u,.78*u);fill(c,p.fur);stroke(c,p.line,.04*u);ell(c,0,1.62*u,.42*u,.5*u);fill(c,p.light);},
-    head(c,u,p){
+    head(c,u,p,po){
+      const P=po&&po.phys,tt=po&&po.t||0;
       for(const s of [-1,1]){
+        const d=(P?clamp(P.y*.95-s*(P.x*.7+P.r*.6),-.45,.45):0)+earTwitch(tt,s);
+        c.save();if(d){c.translate(s*.55*u,-.62*u);c.rotate(s*d);c.translate(-s*.55*u,.62*u);}
         c.beginPath();c.moveTo(s*.2*u,-.78*u);c.lineTo(s*.9*u,-1.25*u);c.lineTo(s*1.0*u,-.3*u);c.closePath();fill(c,p.fur);stroke(c,p.line,.04*u);
         c.beginPath();c.moveTo(s*.38*u,-.74*u);c.lineTo(s*.84*u,-1.07*u);c.lineTo(s*.88*u,-.5*u);c.closePath();fill(c,p.ear);
+        c.restore();
       }
       ell(c,0,0,1.08*u,.9*u);fill(c,p.fur);stroke(c,p.line,.045*u);
       c.save();ell(c,0,0,1.06*u,.88*u);c.clip();c.fillStyle=p.stripe;
@@ -1694,9 +1699,11 @@ const TPL={
       for(let i=0;i<3;i++){ell(c,(-.3+i*.3)*u,1.35*u,.07*u,.07*u);c.globalAlpha=i===1?.3+.7*po.en:.75;fill(c,p.glow);c.globalAlpha=1;}
     },
     head(c,u,p,po){
-      c.beginPath();c.moveTo(0,-.86*u);c.lineTo(0,-1.18*u);stroke(c,p.line,.045*u);
-      if(po.en>.12){ell(c,0,-1.26*u,.22*u,.22*u);c.globalAlpha=po.en*.35;fill(c,p.glow);c.globalAlpha=1;}
-      ell(c,0,-1.26*u,.1*u,.1*u);fill(c,p.glow);stroke(c,p.line,.035*u);
+      // antena con resorte: la bolita se queda atrás cuando el robot se mueve y rebota
+      const P=po.phys||{x:0,y:0,r:0},ox=clamp((P.x+P.r*.5)*1.4,-.38,.38)*u+Math.sin((po.t||0)*9)*(po.en||0)*.03*u,oy=clamp(P.y*.65,-.2,.2)*u;
+      c.beginPath();c.moveTo(0,-.86*u);c.quadraticCurveTo(ox*.15,-1.06*u+oy*.4,ox,-1.18*u+oy);stroke(c,p.line,.045*u);
+      if(po.en>.12){ell(c,ox,-1.26*u+oy,.22*u,.22*u);c.globalAlpha=po.en*.35;fill(c,p.glow);c.globalAlpha=1;}
+      ell(c,ox,-1.26*u+oy,.1*u,.1*u);fill(c,p.glow);stroke(c,p.line,.035*u);
       for(const s of [-1,1]){rr(c,s>0?.94*u:-1.12*u,-.26*u,.18*u,.52*u,.06*u);fill(c,p.dark);stroke(c,p.line,.035*u);}
       rr(c,-1*u,-.88*u,2*u,1.72*u,.32*u);fill(c,p.metal);stroke(c,p.line,.045*u);
       for(const [x,y] of [[-.84,-.72],[.84,-.72],[-.84,.7],[.84,.7]]){ell(c,x*u,y*u,.045*u,.045*u);fill(c,p.dark);}
@@ -2036,18 +2043,57 @@ const LEGS={
 };
 // los pies se levantan por turnos al caminar (step) y se recogen juntos al saltar (tuck)
 function footLift(side,fx){if(!fx) return {lift:0,rot:0};const a=fx.stepAmp||0,l=a?Math.max(0,Math.sin(fx.step||0)*side)*.2*a:0,tk=(fx.tuck||0)*.14;return {lift:l+tk,rot:-side*(l*1.4+tk*.6)};}
-function drawLegsProc(c,u,tpl,p,fx,A){
-  const L=LEGS[tpl];if(!L) return;const [col,foot]=L.col(p),lw=.04*u;
+// pierna de dos huesos (cadera → rodilla → pie). out = cuánto se dobla la rodilla hacia afuera; con 0 la rodilla va hacia la cámara
+const LEG_K=1.04;
+function legKnee(hx,hy,fx,fy,L1,L2,side,out){
+  let dx=fx-hx,dy=fy-hy,d=Math.hypot(dx,dy);const mx=(L1+L2)*.999;
+  if(d>mx){fx=hx+dx*mx/d;fy=hy+dy*mx/d;dx=fx-hx;dy=fy-hy;d=mx;}
+  if(d<1e-6) return {kx:hx,ky:hy,fx,fy};
+  const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),ux=dx/d,uy=dy/d;let px=-uy,py=ux;if(px*side<0){px=-px;py=-py;}
+  return {kx:hx+ux*a+px*h*out,ky:hy+uy*a+py*h*out,fx,fy};
+}
+function drawLegsProc(c,u,tpl,p,fx,A,po){
+  const L=LEGS[tpl];if(!L) return;const [col,foot]=L.col(p),lw=.04*u,act=po&&po.act,t=po&&po.t||0;
+  const sit=act?act.sit||0:0,kn=act?act.kneel||0:0,seat=!!(po&&po.seat);
   for(const side of [-1,1]){
-    const {lift,rot}=footLift(side,fx),hx=side*L.hx*u,hy=L.hy*u,fxp=side*(L.hx+.05)*u,fy=(L.hy+L.len-lift)*u;
-    const Fo=A&&A.foot[side<0?'A':'B'],fr=Fo&&(Fo.back.length||Fo.front.length)?{x:fxp+side*L.fx*u,y:fy+.04*u,ref:2*L.frx*u,r:rot}:null;
+    const k=side<0?'A':'B',{lift,rot}=footLift(side,fx),hx=side*L.hx*u,hy=L.hy*u;
+    let tx=side*(L.hx+.05)*u,ty=(L.hy+L.len-lift)*u,frot=rot,out=lift>0?.55:.35,hide=0,fsx=1,fsy=1,stretch=1;
+    const o=act&&act['L'+k];if(o&&(o[0]||o[1])){tx+=side*o[0]*u;ty+=o[1]*u;out=act.kf!=null?1-act.kf:out;}
+    if(sit>0){
+      // en un mueble los pies cuelgan y se mecen; en el piso van hacia la cámara (se ve la suela)
+      const sw=seat?Math.sin(t*3.1+(side>0?1.9:0))*.035*sit*u:0;
+      tx+=side*(seat?.03:.12)*u*sit;ty+=(seat?.12:.1)*u*sit+sw;out*=1-sit;stretch=1+.35*sit;
+      if(!seat){fsy=1+.5*sit;fsx=1-.22*sit;frot*=1-sit;}
+    }
+    if(kn>0){ty-=.2*u*kn;out*=1-kn;hide=kn;}
+    let L1=L.len*.5*LEG_K*u;
+    // en patadas y pasos grandes la pierna se estira como de caricatura (si no, queda escondida debajo del cuerpo)
+    if(o&&(o[0]||o[1])){const d=Math.hypot(tx-hx,ty-hy),r=d/(L1*(1+stretch));if(r>1) L1*=Math.min(2.6,r*1.001);}
+    const J=legKnee(hx,hy,tx,ty,L1,L1*stretch,side,out),fxp=J.fx,fy=J.fy;
+    // el pie sigue a la pierna (en una patada queda de lado)
+    const dev=Math.atan2(fy-J.ky,fxp-J.kx)-Math.PI/2;if(o&&(o[0]||o[1])) frot+=clamp(((dev+Math.PI)%(2*Math.PI))-Math.PI,-1.6,1.6)*.8;
+    const Fo=A&&A.foot[k],fr=Fo&&hide<.5&&(Fo.back.length||Fo.front.length)?{x:fxp+side*L.fx*u,y:fy+.04*u,ref:2*L.frx*u,r:frot}:null;
     if(fr) accDraw(c,Fo.back,fr,side,lw);
-    c.beginPath();c.moveTo(hx,hy);c.lineTo(fxp,fy);c.lineCap='round';
+    c.beginPath();c.moveTo(hx,hy);c.lineTo(J.kx,J.ky);c.lineTo(fxp,fy);c.lineCap='round';c.lineJoin='round';
     c.strokeStyle=p.line;c.lineWidth=L.w*u+lw*2;c.stroke();c.strokeStyle=col;c.lineWidth=L.w*u;c.stroke();
-    ell(c,fxp+side*L.fx*u,fy+.04*u,L.frx*u,L.fry*u,rot);fill(c,foot);stroke(c,p.line,lw);
+    if(hide<.5){ell(c,fxp+side*L.fx*u,fy+.04*u,L.frx*u*fsx,L.fry*u*fsy,frot);fill(c,foot);stroke(c,p.line,lw);}
+    // hincado: la rodilla en el piso (los pies quedan atrás)
+    else{ell(c,fxp,fy,L.w*u*.62,L.w*u*.5);fill(c,col);stroke(c,p.line,lw);}
     if(fr) accDraw(c,Fo.front,fr,side,lw);
   }
 }
+// cola del gato: se mece sola (más rápido si está contento) y se queda atrás cuando el gato se mueve
+function drawCatTail(c,u,p,po){
+  const P=po&&po.phys||{x:0,y:0,r:0},t=po&&po.t||0,hap=!!(po&&po.ex&&po.ex.happy>.5),n=7,seg=.17*u,w=Math.PI*2*(hap?1.6:.55),A=hap?.22:.1;
+  const lag=clamp(P.y*1.1-P.x*1.1-P.r*.8,-1.2,1.2);let x=.62*u,y=1.92*u,a=-.35;const pts=[[x,y]];
+  for(let i=0;i<n;i++){const f=(i+1)/n;a+=-.3+Math.sin(t*w-i*.6)*A*f+lag*.35*f;x+=Math.cos(a)*seg;y+=Math.sin(a)*seg;pts.push([x,y]);}
+  const W0=.17*u,lw=.04*u,path=()=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<n;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);}c.lineTo(pts[n][0],pts[n][1]);};
+  c.lineCap='round';c.lineJoin='round';path();c.strokeStyle=p.line;c.lineWidth=W0+lw*2;c.stroke();path();c.strokeStyle=p.fur;c.lineWidth=W0;c.stroke();
+  const q=pts[n-2],r=pts[n-1];c.beginPath();c.moveTo((q[0]+r[0])/2,(q[1]+r[1])/2);c.lineTo(r[0],r[1]);c.lineTo(pts[n][0],pts[n][1]);c.strokeStyle=p.stripe;c.lineWidth=W0*.9;c.stroke();
+}
+// orejas: de vez en cuando se mueve una sola
+function earTwitch(t,s){const q=(t+(s>0?1.3:0))/3.4,k=Math.floor(q),f=q-k;return hash1(k*9.1+(s>0?5:0))>.5&&f<.07?Math.sin(f/.07*Math.PI)*.22:0;}
+const gillD=(P,t,s,k)=>Math.sin(t*2.2+k*.8+(s>0?.7:0))*.04+(P?clamp((P.y*1.4+s*(P.x*1.1+P.r*.8))*(.75+.15*k),-.8,.8):0);
 
 // ===== Boca suelta =====
 // ===== Partículas =====
@@ -2313,14 +2359,16 @@ function exprState(ch,t){if(ch._live){const o=LIVE.exprState();o.since=liveNow()
 function exprFromState(st){const B=EXPR[st.key]||EXPR.neutral;if(st.k>=1||st.from===st.key) return B;const k=st.k;return mixExpr(EXPR[st.from]||EXPR.neutral,B,k*k*(3-2*k));}
 function armsAt(ch,t){
   if(ch._live) return LIVE.arms();
-  if(!ch.poses.length) return poseAngles('reposo',0);
-  const st=laneState(ch.poses,t,'p','reposo',ch),k=smooth(clamp(st.since/.22,0,1));
+  const base=baseOf(ch)||'reposo';
+  if(!ch.poses.length) return poseAngles(base,t);
+  const st=laneState(ch.poses,t,'p',base,ch),k=smooth(clamp(st.since/.22,0,1));
   const a=poseAngles(st.key,st.b?t-st.b.t0:t),b=poseAngles(st.from,st.pb?t-st.pb.t0:t);
   return k>=1?a:mixArms(b,a,k);
 }
 // cada movimiento parte de donde terminó el anterior (o de la posición base)
 function placeAt(o,t){
   if(o.parent){const w=parentPlace(o,t);if(w) return w;}
+  if(o.kind&&!HOLD_IN){const g=heldPlace(o,t);if(g) return g;}
   let x=o.x,y=o.y,s=o.scale,op=o.op==null?1:o.op,r=o.rot||0,fx=null;
   for(const m of o.moves){
     const to=m.to;
@@ -2383,7 +2431,8 @@ function poseAt(ch,t){
   return {m,ex,exKey,en,vis,blink:ex.happy>.5||E.ojos?0:blinkAt(ch,t),gaze:act&&act.gaze?act.gaze:gazeAt(ch,t),act,hold:act?act.hold:null,t,exAge:exKey==='neutral'?9:(es.key===exKey?es.since:.5),gfx:ch.gfx!==false,ojos:E.ojos||''};
 }
 // centro visual de un elemento (para que la cámara lo siga)
-function objCenter(o,t){const pl=placeAt(o,t);return isProp(o)||isBoca(o)?{x:pl.x,y:pl.y}:{x:pl.x,y:pl.y+.55*unitN()*pl.s};}
+function objCenter(o,t){const pl=placeAt(o,t);if(isProp(o)||isBoca(o)) return {x:pl.x,y:pl.y};return {x:pl.x,y:pl.y+(.55+sitDy(o,t,pl))*unitN()*pl.s};}
+function sitDy(o,t,pl){const a=actAt(o,t);return a&&(a.sit>.001||a.kneel>.001)?sitDrop(o,t,a,pl).dy:0;}
 // efectos de cámara que no son tomas (no mueven el encuadre)
 const camFx=s=>s.kind==='temblor'||s.kind==='drama';
 // «Blanco y negro dramático»: entra en .35 s y sale en .2 s (si llega al final de la escena se queda hasta el último cuadro); amp = intensidad
@@ -2488,12 +2537,20 @@ const footY=(ch,u)=>ch.tpl==='png'?(ch.puppet.h||400)/2*puppetK(ch,u):isBoca(ch)
 // transformación de un personaje en la escena (la usan el dibujo y los objetos lanzados)
 function charXf(ch,W,H,t){
   const pl=placeAt(ch,t);if(pl.o<=.002) return null;
-  const po=poseAt(ch,t),arms=armsAt(ch,t),u=unit(W,H)*pl.s,ph=(ch.seed%1000)/1000*6.28,fx=pl.fx,act=po.act;
+  const po=poseAt(ch,t),u=unit(W,H)*pl.s,ph=(ch.seed%1000)/1000*6.28,fx=pl.fx,act=po.act;let arms=armsAt(ch,t);
   const boca=isBoca(ch),bob=boca?0:Math.sin(t*2*Math.PI*.33+ph)*.025*u-po.en*.05*u-(fx?fx.hopH*H+fx.hopU*u:0);
   const tilt=boca?0:Math.sin(t*2*Math.PI*.19+ph)*.03+po.en*.05*Math.sin(t*2*Math.PI*1.7+ph)+(act?act.head*Math.PI/180:0);
   let tilt2=tilt,act2=act;
   if(!boca&&po.gfx){const E=EXPR[po.exKey];if(E&&E.shake) tilt2+=Math.sin(t*41)*Math.sin(t*23)*.05*E.shake;const age=po.exAge;if(po.exKey!=='neutral'&&age<.5){const q=age/.5,pop=.06*Math.sin(q*Math.PI*2.4)*(1-q);act2=Object.assign({},act||{},{sq:((act&&act.sq)||0)+pop});}}
-  const M=bodyM(new DOMMatrix().translate(pl.x*W+(fx?fx.jx*W:0),pl.y*H+bob),ch,u,act2,pl.r*Math.PI/180+(fx?fx.tilt:0),fx?fx.spin:0);
+  // sentado o hincado: el cuerpo baja al asiento del mueble que tiene detrás (o al piso)
+  if(!boca&&act&&(act.sit>.001||act.kneel>.001)){const sd=sitDrop(ch,t,act,pl);po.seat=sd.seat;if(sd.dy) act2=Object.assign({},act2||act,{by:((act2||act).by||0)-sd.dy});}
+  // abrazar, darse la mano, tomar algo: se acercan y la mano va a donde está el otro
+  const IT=!boca&&act&&act.def&&act.def.inter?interState(ch,t,act,pl,W,H,u):null;
+  if(IT&&IT.lean) act2=Object.assign({},act2||act,{lean:((act2||act).lean||0)+IT.lean});
+  const M=bodyM(new DOMMatrix().translate(pl.x*W+(fx?fx.jx*W:0)+(IT?IT.dx:0),pl.y*H+bob),ch,u,act2,pl.r*Math.PI/180+(fx?fx.tilt:0),fx?fx.spin:0);
+  if(IT&&IT.swap) arms={A:arms.B,B:arms.A};
+  if(IT&&IT.hands&&ARMS[ch.tpl]) arms=interArms(ch,arms,M,u,IT);
+  if(!boca&&(ch.tpl!=='png'||+(ch.puppet&&ch.puppet.colaMov))) po.phys=physAt(ch,t);
   return {M,pl,po,arms,u,fx,tilt:tilt2,boca};
 }
 // el cuerpo con lo que le hace la acción: avanzar, saltar, inclinarse (hacia donde mira) y estirarse o aplastarse desde los pies
@@ -2519,7 +2576,8 @@ function drawProcInner(c,ch,u,po,tilt,arms,fx,headOnly){
   const T=TPL[ch.tpl]||TPL.ajolote,p=T.pal(ch.hue),A=accPrep(ch,po.hold),lw=.042*u,F=A&&procFrames(ch.tpl,u),front=!headOnly&&po.act&&po.act.front||'';
   if(!headOnly){
     if(A) accDraw(c,A.body.back,F,0,lw);
-    if(ch.feet!==false) drawLegsProc(c,u,ch.tpl,p,fx,A);
+    if(ch.tpl==='gato'&&ch.cola!==false) drawCatTail(c,u,p,po);
+    if(ch.feet!==false) drawLegsProc(c,u,ch.tpl,p,fx,A,po);
     T.body(c,u,p,po);
     if(A&&A.body.clip.length&&BODY_PATH[ch.tpl]){c.save();BODY_PATH[ch.tpl](c,u);c.clip();accDraw(c,A.body.clip,F,0,lw);c.restore();BODY_PATH[ch.tpl](c,u);stroke(c,p.line,lw);}
     if(A) accDraw(c,A.body.front,F,0,lw);
@@ -2636,7 +2694,7 @@ function objBox(o,W,H,t){
     const u=unit(W,H)*pl.s;
     if(o.tpl==='png'){const k=puppetK(o,u),w=(o.puppet.w||400)*k/2,h=(o.puppet.h||400)*k/2;return {X:pl.x*W,Y:pl.y*H,r,pv:footY(o,u),x0:-w,y0:-h,x1:w,y1:h};}
     if(isBoca(o)) return {X:pl.x*W,Y:pl.y*H,r,pv:0,x0:-.66*u,y0:-.42*u,x1:.66*u,y1:.52*u};
-    return {X:pl.x*W,Y:pl.y*H,r,pv:footY(o,u),x0:-1.45*u,y0:-1.4*u,x1:1.45*u,y1:(o.feet!==false&&LEGS[o.tpl]?2.55:2.3)*u};
+    const sy=sitDy(o,t,pl)*u;return {X:pl.x*W,Y:pl.y*H+sy,r,pv:footY(o,u),x0:-1.45*u,y0:-1.4*u,x1:1.45*u,y1:(o.feet!==false&&LEGS[o.tpl]?2.55:2.3)*u};
   }
   const st=propState(o,t);if(!st) return null;const u=unit(W,H),d=propDims(o,u,st.sc);if(!d) return null;
   return {X:pl.x*W,Y:pl.y*H,r,pv:0,x0:d.x0,y0:d.y0,x1:d.x1,y1:d.y1,u,s:st.sc};
@@ -2975,7 +3033,7 @@ function tailPivot(pp){
 function drawTail(c,pp,po){
   if(!hasSlot(pp,'cola')) return;const amp=+pp.colaMov||0;if(!amp){drawPart(c,pp,'cola');return;}
   const P=pieceMat(pp,'cola').transformPoint(tailPivot(pp)),hap=po.ex&&po.ex.happy>.5,t=po.t||0;
-  const ang=Math.sin(t*Math.PI*2*(hap?2.4:1.1))*amp*(hap?1.5:1)*Math.PI/180;
+  const ph=po.phys,ang=Math.sin(t*Math.PI*2*(hap?2.4:1.1))*amp*(hap?1.5:1)*Math.PI/180+(ph?clamp(ph.y*.5-ph.x*.55,-.6,.6)*Math.min(1,amp/15):0);
   c.save();c.translate(P.x,P.y);c.rotate(ang);c.translate(-P.x,-P.y);drawPart(c,pp,'cola');c.restore();
 }
 // contorno oscuro de una pieza: se vuelve a pintar encima de la ropa y de las mangas para que no se pierda la raya del dibujo
@@ -4738,8 +4796,137 @@ const ACTIONS={
   revolcarse:{label:'Revolcarse de risa (en el piso)',dur:1.3,thumb:.6,loop:[.5,1.3],
     keys:[{t:0,ex:'llorarDeRisa'},{t:.12,sq:-.08,e:'in'},{t:.4,lean:-86,bx:LIE_BX,by:LIE_BY,A:[.3,.5],B:[.3,-.5],head:-6,ex:'llorarDeRisa',e:'in'},{t:.5,lean:-88,bx:LIE_BX,by:LIE_BY,A:[.45,.25],B:[.05,-.75],head:-12,sq:.07,ex:'llorarDeRisa'},{t:.7,lean:-76,bx:LIE_BX,by:LIE_BY,A:[.05,.75],B:[.45,-.25],head:4,sq:-.07,ex:'llorarDeRisa'},{t:.9,lean:-88,bx:LIE_BX,by:LIE_BY,A:[.45,.25],B:[.05,-.75],head:-12,sq:.07,ex:'llorarDeRisa'},{t:1.1,lean:-76,bx:LIE_BX,by:LIE_BY,A:[.05,.75],B:[.45,-.25],head:4,sq:-.07,ex:'llorarDeRisa'},{t:1.3,lean:-88,bx:LIE_BX,by:LIE_BY,A:[.45,.25],B:[.05,-.75],head:-12,sq:.07,ex:'llorarDeRisa'}]},
   aguantarRisa:{label:'Aguantarse la risa (mano en la boca)',dur:.8,front:'B',thumb:.3,loop:[.2,.8],
-    keys:[{t:0,ex:'aguantandoRisa'},{t:.2,B:[-.38,-.56],head:-3,sq:.04,ex:'aguantandoRisa',e:'out'},{t:.35,B:[-.38,-.53],head:2,sq:-.04,ex:'aguantandoRisa'},{t:.5,B:[-.38,-.56],head:-3,sq:.04,ex:'aguantandoRisa'},{t:.65,B:[-.38,-.53],head:2,sq:-.04,ex:'aguantandoRisa'},{t:.8,B:[-.38,-.56],head:-3,sq:.04,ex:'aguantandoRisa'}]}
+    keys:[{t:0,ex:'aguantandoRisa'},{t:.2,B:[-.38,-.56],head:-3,sq:.04,ex:'aguantandoRisa',e:'out'},{t:.35,B:[-.38,-.53],head:2,sq:-.04,ex:'aguantandoRisa'},{t:.5,B:[-.38,-.56],head:-3,sq:.04,ex:'aguantandoRisa'},{t:.65,B:[-.38,-.53],head:2,sq:-.04,ex:'aguantandoRisa'},{t:.8,B:[-.38,-.56],head:-3,sq:.04,ex:'aguantandoRisa'}]},
+  // ----- con piernas: sentarse, hincarse, agacharse, patear -----
+  sentado:{label:'Sentarse',base:'Sentado',dur:4,thumb:1,loop:[.35,4],
+    keys:[{t:0},{t:.35,sit:1,A:[-.32,.8],B:[-.32,.8],e:'out'},{t:2,sit:1,A:[-.3,.8],B:[-.3,.8],head:2},{t:4,sit:1,A:[-.32,.8],B:[-.32,.8]}]},
+  hincado:{label:'Hincarse (manos juntas)',base:'Hincado',dur:3,thumb:1,loop:[.4,3],
+    keys:[{t:0},{t:.4,kneel:1,A:[-.66,.4],B:[-.66,.4],head:-3,gaze:[0,-.4],e:'out'},{t:1.7,kneel:1,A:[-.66,.38],B:[-.66,.38],head:3,gaze:[0,-.45]},{t:3,kneel:1,A:[-.66,.4],B:[-.66,.4],head:-3,gaze:[0,-.4]}]},
+  agacharse:{label:'Agacharse',base:'Agachado',dur:2.5,thumb:1,loop:[.3,2.5],
+    keys:[{t:0},{t:.3,by:-.14,LA:[.14,-.14],LB:[.14,-.14],kf:0,A:[-.2,.55],B:[-.2,.55],head:3,e:'out'},{t:1.4,by:-.16,LA:[.14,-.16],LB:[.14,-.16],kf:0,A:[-.22,.55],B:[-.22,.55],head:-2},{t:2.5,by:-.14,LA:[.14,-.14],LB:[.14,-.14],kf:0,A:[-.2,.55],B:[-.2,.55],head:3}]},
+  patada:{label:'Patada',dur:1.3,thumb:.5,
+    keys:[{t:0},{t:.25,LB:[.18,-.24],kf:0,lean:-6,A:[.55,.1],B:[.5,.35],e:'in'},{t:.42,LB:[.95,-.5],kf:0,lean:-12,A:[.6,-.05],B:[.6,.2],ex:'enojado',e:'out'},{t:.75,LB:[.95,-.5],kf:0,lean:-12,A:[.6,-.05],B:[.6,.2],ex:'enojado'},{t:1.05,LB:[.08,-.08],lean:-3},{t:1.3}]},
+  proponer:{label:'Pedir matrimonio (hincado)',dur:3.5,thumb:1.5,loop:[.8,3.5],front:'',hold:[{side:'B',item:'flor',s:.85,alt:['flor','regalo','corazon','carta']}],
+    keys:[{t:0},{t:.4,kneel:1,A:[-.5,.25],B:[.6,-.05],head:6,ex:'enamorado',e:'out'},{t:.8,kneel:1,A:[-.52,.25],B:[.72,-.18],head:8,ex:'enamorado'},{t:2.2,kneel:1,A:[-.5,.27],B:[.72,-.22],head:4,ex:'enamorado'},{t:3.5,kneel:1,A:[-.52,.25],B:[.72,-.18],head:8,ex:'enamorado'}]},
+  // ----- con otro personaje o con un objeto de la escena (la mano va sola al otro) -----
+  abrazar:{label:'Abrazar',inter:'char',hand:'hug',touch:1.4,dur:2.4,thumb:1.2,
+    keys:[{t:0},{t:.4,A:[-.6,.35],B:[-.6,.35],ex:'feliz',e:'out'},{t:2,A:[-.6,.35],B:[-.6,.35],ex:'feliz'},{t:2.4}]},
+  darMano:{label:'Darse la mano',inter:'char',hand:'shake',touch:2.6,dur:2.2,thumb:1.1,
+    keys:[{t:0},{t:.4,B:[.45,.5],ex:'feliz',e:'out'},{t:1.8,B:[.45,.5],ex:'feliz'},{t:2.2}]},
+  chocarManos:{label:'Chocar las manos',inter:'char',hand:'five',touch:2.6,dur:1.5,thumb:.5,
+    keys:[{t:0},{t:.25,B:[.25,-.6],e:'out'},{t:.42,B:[.5,-.55],ex:'feliz',e:'in'},{t:.9,B:[.45,-.45],ex:'feliz'},{t:1.5}]},
+  tomarObjeto:{label:'Tomar un objeto de la escena',inter:'prop',dur:1.4,thumb:.45,
+    keys:[{t:0},{t:.45,B:[.55,.3],lean:4,e:'out'},{t:.85,B:[.15,.55]},{t:1.4,B:[.15,.55]}]}
 };
+// ----- sentarse: dónde está el asiento (seat = [x0, x1, y] en fracciones de la imagen del mueble) -----
+const SIT_BUTT={ajolote:2.2,gato:2.18,robot:2.22,calavera:2.25};
+let SEAT_IN=0,HOLD_IN=0,REC_BY_NAME=null;
+function recItemOf(p){
+  if(p.rec){const it=REC_IMGS.find(x=>x.k===p.rec);if(it) return it;}
+  const a=S.assets[p.aid];if(!a||!a.name) return null;
+  if(!REC_BY_NAME){REC_BY_NAME=new Map();for(const it of REC_IMGS) REC_BY_NAME.set(it.label.toLowerCase(),it);}
+  return REC_BY_NAME.get(String(a.name).replace(/\.[a-z0-9]+$/i,'').toLowerCase())||null;
+}
+function seatFor(ch,t,pl){
+  if(SEAT_IN) return null;SEAT_IN++;
+  try{
+    const sc=sceneOf(ch),[aw,ah]=ASPECT[S.format],W=aw*100,H=ah*100,u0=unit(W,H),u=u0*pl.s;
+    const butt=ch.tpl==='png'?footY(ch,u)*.78:(SIT_BUTT[ch.tpl]||2.2)*u,cx=(pl.x+(pl.fx?pl.fx.jx:0))*W,by0=pl.y*H+butt;let best=null;
+    for(const p of sc.props){
+      if(p.kind!=='img'||p.hidden) continue;const it=recItemOf(p);if(!it||!it.seat) continue;
+      const st=propState(p,t);if(!st) continue;const d=propDims(p,u0,st.sc);if(!d) continue;
+      const X=st.pl.x*W,Y=st.pl.y*H,[x0,x1,sy]=it.seat,f=p.flip,xa=X-d.w/2+d.w*(f?1-x1:x0),xb=X-d.w/2+d.w*(f?1-x0:x1),ys=Y-d.h/2+d.h*sy,m=u*.35;
+      if(cx<xa-m||cx>xb+m) continue;
+      const dy=(ys-by0)/u;if(Math.abs(dy)>3.5) continue;
+      if(!best||Math.abs(dy)<Math.abs(best.dy)) best={dy,p};
+    }
+    return best;
+  }finally{SEAT_IN--;}
+}
+// cuánto baja el cuerpo (en unidades del personaje) y si quedó en un mueble
+function sitDrop(ch,t,act,pl){
+  const sit=act.sit||0,kn=act.kneel||0;let dy=kn*.2,seat=false;
+  if(sit>.001){const s=seatFor(ch,t,pl||placeAt(ch,t));if(s){dy+=sit*s.dy;seat=true;}else dy+=sit*.08;}
+  return {dy,seat};
+}
+// ----- movimiento con física: el cuerpo se mueve y lo suelto (branquias, antena, orejas, cola) se queda atrás y rebota -----
+// Es una cuenta sobre lo que hizo el personaje en el último medio segundo: da lo mismo en el editor, al adelantar y al exportar.
+const PHYS_N=20,PHYS_DT=1/40,PHYS_W=2*Math.PI*2.2,PHYS_Z=.22;
+function physSig(ch,t){
+  const pl=placeAt(ch,t),fx=pl.fx,a=actAt(ch,t),dir=ch.flip?-1:1,un=unitN()*(pl.s||1),[aw,ah]=ASPECT[S.format];
+  const x=(pl.x+(fx?fx.jx:0))*(aw/ah)/un+(a?dir*(a.bx||0):0),y=pl.y/un-(fx?fx.hopH/un+fx.hopU:0)-(a?a.by||0:0);
+  const r=(pl.r||0)*Math.PI/180+(fx?fx.tilt+fx.spin:0)+(a?(dir*(a.lean||0)+(a.head||0))*Math.PI/180:0);
+  return [x,y,r];
+}
+function physAt(ch,t){
+  const n=PHYS_N,dt=PHYS_DT,Sg=[],wd=PHYS_W*Math.sqrt(1-PHYS_Z*PHYS_Z);for(let i=0;i<n+2;i++) Sg.push(physSig(ch,t-i*dt));
+  let rx=0,ry=0,rr=0;
+  for(let i=1;i<=n;i++){
+    const a=Sg[i-1],b=Sg[i],c=Sg[i+1],tau=i*dt,h=Math.exp(-PHYS_Z*PHYS_W*tau)*Math.sin(wd*tau)/wd/dt;
+    rx-=h*(a[0]-2*b[0]+c[0]);ry-=h*(a[1]-2*b[1]+c[1]);rr-=h*(a[2]-2*b[2]+c[2]);
+  }
+  return {x:clamp(rx,-1.2,1.2),y:clamp(ry,-1.2,1.2),r:clamp(rr,-1.5,1.5)};
+}
+// ----- abrazar, darse la mano, chocar las manos y tomar un objeto -----
+const GRAB_T=.45;
+function interPartner(ch,b,t){
+  const sc=sceneOf(ch);if(b&&b.con){const o=sc.chars.find(c=>c.id===b.con);if(o&&!o.hidden) return o;}
+  let best=null,bd=1e9;const a=placeAt(ch,t);for(const o of sc.chars){if(o===ch||o.hidden||isBoca(o)) continue;const d=Math.abs(placeAt(o,t).x-a.x);if(d<bd){bd=d;best=o;}}return best;
+}
+// ¿el otro está haciendo lo mismo conmigo? (entonces cada quien camina la mitad)
+function interJoins(P,ch,t){const st=laneState(P.poses,t,'p','',P),b=st.b;if(!b) return false;const d=getAction(b.p);return !!(d&&d.inter==='char'&&(!b.con||b.con===ch.id));}
+function grabSide(ch,o,b){HOLD_IN++;try{const q=placeAt(o,b.t0),a=placeAt(ch,b.t0);return (q.x>=a.x?1:-1)*(ch.flip?-1:1)>0?'B':'A';}finally{HOLD_IN--;}}
+function interState(ch,t,act,pl,W,H,u){
+  const def=act.def,b=act.b;if(!b) return null;const lt=t-b.t0,dur=b.t1-b.t0,e=Math.min(smooth(clamp(lt/.35,0,1)),smooth(clamp((b.t1-t)/.3,0,1)));
+  if(def.inter==='prop'){
+    const o=b.obj&&sceneOf(ch).props.find(q=>q.id===b.obj);if(!o) return null;
+    let q;HOLD_IN++;try{q=placeAt(o,Math.min(t,b.t0+GRAB_T));}finally{HOLD_IN--;}
+    const w=lt<GRAB_T?smooth(lt/GRAB_T):1-smooth(clamp((lt-GRAB_T)/.3,0,1));
+    const k=grabSide(ch,o,b);return {dx:0,lean:0,swap:k==='A',hands:[{k,x:q.x*W,y:q.y*H,w}]};
+  }
+  const P=interPartner(ch,b,t);if(!P) return null;
+  const pp=placeAt(P,t),uP=unit(W,H)*pp.s,right=pp.x>=pl.x?1:-1,dist=Math.abs(pp.x-pl.x)*W,both=interJoins(P,ch,t);
+  const touch=(def.touch||1.5)*(u+uP)/2,slide=Math.max(0,(dist-touch)/(both?2:1))*e,dx=right*slide;
+  const pcx=pp.x*W-(both?right*slide:0),myx=pl.x*W+dx,mid=(pcx+myx)/2,dir=ch.flip?-1:1,near=right*dir>0?'B':'A',far=near==='B'?'A':'B',pY=pp.y*H,myY=pl.y*H,hands=[];
+  if(def.hand==='hug'){hands.push({k:near,x:pcx+right*.15*uP,y:pY+.9*uP,w:e});hands.push({k:far,x:pcx-right*.6*uP,y:pY+1.45*uP,w:e});}
+  else if(def.hand==='shake'){const sh=lt>.45&&lt<dur-.4?Math.sin((lt-.45)*15)*.07*u:0;hands.push({k:near,x:mid,y:myY+1.55*u+sh,w:e});}
+  else if(def.hand==='five'){const hit=.42,x=lt<hit*.55?myx+right*.95*u:mid;hands.push({k:near,x,y:myY+.25*u,w:Math.min(smooth(clamp(lt/(hit*.55),0,1)),smooth(clamp((dur-lt)/.5,0,1))),up:true});}
+  return {dx,lean:def.hand==='hug'?right*dir*6*e:0,swap:near==='A',hands};
+}
+// la mano va al punto (cinemática inversa, igual que en las acciones)
+function interArms(ch,arms,M,u,IT){
+  const a=ARMS[ch.tpl],Mi=M.inverse(),o={A:Object.assign({},arms.A),B:Object.assign({},arms.B)};
+  for(const h of IT.hands){
+    if(!(h.w>0)) continue;const side=h.k==='A'?-1:1,l=Mi.transformPoint({x:h.x,y:h.y});
+    const [sh,el]=ikArm(side*(l.x/u-side*a.sx),l.y/u-a.sy,a.up,a.lo,h.up),q=o[h.k],dsh=((sh-q.sh)%360+540)%360-180;
+    q.sh+=dsh*h.w;q.el+=(el-q.el)*h.w;
+  }
+  return o;
+}
+// el objeto que alguien tomó va en su mano desde que lo agarra (y vuela un poquito hacia ella)
+function heldPlace(o,t){
+  const sc=sceneOf(o);let best=null;
+  for(const ch of sc.chars) for(const b of ch.poses||[]) if(b.p==='tomarObjeto'&&b.obj===o.id&&t>=b.t0+GRAB_T&&(!best||b.t0>best.b.t0)) best={ch,b};
+  if(!best) return null;
+  const [aw,ah]=ASPECT[S.format],W=aw*100,H=ah*100;let hw=null,base=null;
+  HOLD_IN++;try{base=placeAt(o,best.b.t0+GRAB_T);hw=handWorld(best.ch,t,grabSide(best.ch,o,best.b),W,H);}finally{HOLD_IN--;}
+  if(!hw) return null;
+  const k=smooth(clamp((t-best.b.t0-GRAB_T)/.15,0,1)),hx=hw.x/W,hy=(hw.y-.12*hw.u)/H;
+  return {x:base.x+(hx-base.x)*k,y:base.y+(hy-base.y)*k,s:base.s,o:base.o,r:base.r*(1-k),fx:null};
+}
+// al poner la acción: con quién (y el otro también la hace) o qué objeto
+function interSetup(ch,b){
+  const d=getAction(b.p);if(!d||!d.inter) return;const sc=sceneOf(ch);
+  if(d.inter==='prop'){
+    if(b.obj&&sc.props.some(p=>p.id===b.obj)) return;const a=placeAt(ch,b.t0);let best=null,bd=9;
+    for(const p of sc.props){if(p.kind!=='img'||p.layer==='atras'||p.hidden||p.t0>b.t0+GRAB_T||(!p.whole&&p.t1<b.t0)) continue;const q=placeAt(p,b.t0),dd=Math.hypot(q.x-a.x,q.y-a.y);if(dd<bd){bd=dd;best=p;}}
+    if(best) b.obj=best.id;else toast('Pon una imagen en la escena para que la tome');
+    return;
+  }
+  const P=interPartner(ch,b,b.t0);if(!P){toast('Agrega otro personaje para «'+d.label+'»');return;}
+  b.con=P.id;
+  if(!P.poses.some(x=>x.t0<b.t1-1e-3&&b.t0<x.t1-1e-3)){P.poses.push({id:'o'+uid(),p:b.p,t0:b.t0,t1:b.t1,con:ch.id});P.poses.sort(byT0);}
+}
 const ACT_KEYS=Object.keys(ACTIONS);
 let MYACT=[];// acciones creadas por ti (se guardan con la biblioteca)
 const EASES={'':'Suave',lin:'Constante',in:'Acelerando',out:'Frenando',back:'Con rebote',step:'De golpe'};
@@ -4753,8 +4940,10 @@ function compileAction(def){
   // el hombro va por el camino corto de una pose a otra (sin dar la vuelta completa al brazo)
   const cont=(v,p)=>{if(p){v=v.slice();v[0]=p[0]+((((v[0]-p[0])%360)+540)%360-180);}return v;};
   c.K=raw.map(k=>{const q={t:k.t,e:k.e||'',A:cont(resolveArm(k.A),prev&&prev.A),B:cont(resolveArm(k.B),prev&&prev.B),lean:k.lean||0,head:k.head||0,gaze:k.gaze||null,irA:k.irA!=null?k.irA:prev?prev.irA:0,irB:k.irB!=null?k.irB:prev?prev.irB:0,
-    bx:k.bx||0,by:k.by||0,sq:k.sq||0,ex:k.ex!=null?k.ex:prev?prev.ex:'',ls:!!k.loopStart};prev=q;return q;});
-  if(!c.K.length) c.K=[{t:0,e:'',A:REST_ARM.slice(),B:REST_ARM.slice(),lean:0,head:0,gaze:null,irA:0,irB:0,bx:0,by:0,sq:0,ex:''}];
+    bx:k.bx||0,by:k.by||0,sq:k.sq||0,ex:k.ex!=null?k.ex:prev?prev.ex:'',ls:!!k.loopStart,
+    sit:k.sit||0,kneel:k.kneel||0,LA:k.LA||[0,0],LB:k.LB||[0,0],kf:k.kf!=null?k.kf:prev?prev.kf:.5};prev=q;return q;});
+  c.legs=raw.some(k=>k.sit||k.kneel||k.LA||k.LB);
+  if(!c.K.length) c.K=[{t:0,e:'',A:REST_ARM.slice(),B:REST_ARM.slice(),lean:0,head:0,gaze:null,irA:0,irB:0,bx:0,by:0,sq:0,ex:'',sit:0,kneel:0,LA:[0,0],LB:[0,0],kf:.5}];
   // repetir: todo (cycle) o desde la pose marcada; se agrega el regreso a esa pose
   const li=def.cycle?0:c.K.findIndex(q=>q.ls);
   if(li>=0&&li<c.K.length-1){const f=c.K[li],L=c.K[c.K.length-1];c.K.push(Object.assign({},f,{t:L.t+(def.gap||.35),e:'',ls:false}));c.loop=[f.t,c.K[c.K.length-1].t];c.loopI=li;}
@@ -4784,21 +4973,33 @@ function actState(def,lt,b){
     const k=itemFor(def,h,b),d=ACC[k];if(!d) continue;
     hold.push({id:'_h'+h.side,k,at:h.side==='A'?'manoA':'manoB',x:h.x||0,y:h.y||0,s:(d.s||1)*(h.s||1)*(b&&b.is||1),r:ir[h.side]||0,fx:!!h.fx,col:h.col||'',back:false,follow:false,cr:true});
   }
-  return {arms,lean:L(k0.lean,k1.lean),head:L(k0.head,k1.head),gaze,hold,ir,bx:L(k0.bx,k1.bx),by:L(k0.by,k1.by),sq:L(k0.sq,k1.sq),ex:ck.ex||'',exFrom:fromEx||'',exK:clamp((T-ck.t)/.15,0,1),T};
+  const Z=[0,0],a0=k0.LA||Z,a1=k1.LA||Z,b0=k0.LB||Z,b1=k1.LB||Z;
+  return {arms,lean:L(k0.lean,k1.lean),head:L(k0.head,k1.head),gaze,hold,ir,bx:L(k0.bx,k1.bx),by:L(k0.by,k1.by),sq:L(k0.sq,k1.sq),ex:ck.ex||'',exFrom:fromEx||'',exK:clamp((T-ck.t)/.15,0,1),T,
+    sit:L(k0.sit||0,k1.sit||0),kneel:L(k0.kneel||0,k1.kneel||0),LA:[L(a0[0],a1[0]),L(a0[1],a1[1])],LB:[L(b0[0],b1[0]),L(b0[1],b1[1])],kf:L(k0.kf==null?.5:k0.kf,k1.kf==null?.5:k1.kf)};
 }
 function itemFor(def,h,b){const it=b&&b.item;return it&&h.alt&&h.alt.includes(it)&&ACC[it]?it:h.item;}
 // lo que la acción le hace al personaje en el tiempo t (inclinarse, saltar, mirar, gesto, objetos en la mano)
-function actAt(ch,t){
+function actAt0(ch,t){
   let def=null,lt=0,b=null,w=1;
   if(ch._live){if(!LIVE) return null;def=getAction(LIVE.pose);if(!def) return null;lt=liveNow()-LIVE.poseT;w=smooth(clamp(lt/.22,0,1));}
   else{
     if(!ch.poses||!ch.poses.length) return null;const st=laneState(ch.poses,t,'p','reposo',ch);
     if(st.b){def=getAction(st.b.p);if(!def) return null;b=st.b;lt=t-b.t0;w=smooth(clamp(st.since/.22,0,1));}
-    else if(st.pb&&st.since<.22){const d=getAction(st.pb.p);if(!d) return null;const s=actState(d,st.pb.t1-st.pb.t0,st.pb),q=1-smooth(st.since/.22);return {lean:s.lean*q,head:s.head*q,bx:s.bx*q,by:s.by*q,sq:s.sq*q,gaze:null,hold:[],front:'',ex:'',exFrom:''};}
+    else if(st.pb&&st.since<.22){const d=getAction(st.pb.p);if(!d) return null;const s=actState(d,st.pb.t1-st.pb.t0,st.pb),q=1-smooth(st.since/.22);return {lean:s.lean*q,head:s.head*q,bx:s.bx*q,by:s.by*q,sq:s.sq*q,gaze:null,hold:[],front:'',ex:'',exFrom:'',sit:s.sit*q,kneel:s.kneel*q,LA:s.LA.map(v=>v*q),LB:s.LB.map(v=>v*q),kf:s.kf,legs:!!d.legs};}
     else return null;
   }
   const s=actState(def,lt,b),on=w>.5;
-  return {lean:s.lean*w,head:s.head*w,bx:s.bx*w,by:s.by*w,sq:s.sq*w,gaze:on?s.gaze:null,hold:s.hold,front:def.front||'',def,b,ex:on?s.ex:'',exFrom:on?s.exFrom:'',exK:s.exK};
+  return {lean:s.lean*w,head:s.head*w,bx:s.bx*w,by:s.by*w,sq:s.sq*w,gaze:on?s.gaze:null,hold:s.hold,front:def.front||'',def,b,ex:on?s.ex:'',exFrom:on?s.exFrom:'',exK:s.exK,
+    sit:s.sit*w,kneel:s.kneel*w,LA:s.LA.map(v=>v*w),LB:s.LB.map(v=>v*w),kf:s.kf,legs:!!def.legs};
+}
+// postura base (sentado, hincado…): cuando no hay pose se queda así, y las poses sin piernas (saludar, el celular…) se hacen sin pararse
+const baseOf=ch=>ch.base&&!isBoca(ch)&&!ch._live&&getAction(ch.base)?ch.base:null;
+function actAt(ch,t){
+  const a=actAt0(ch,t),k=baseOf(ch);if(!k) return a;
+  const d=getAction(k),s=actState(d,t,null);
+  if(!a) return {lean:s.lean,head:s.head,bx:s.bx,by:s.by,sq:s.sq,gaze:null,hold:s.hold,front:d.front||'',def:d,b:null,ex:'',exFrom:'',sit:s.sit,kneel:s.kneel,LA:s.LA,LB:s.LB,kf:s.kf,legs:true,base:true};
+  if(!a.legs&&Math.abs(a.lean||0)<40){a.sit=s.sit;a.kneel=s.kneel;a.LA=s.LA;a.LB=s.LB;a.kf=s.kf;a.legs=true;a.by=(a.by||0)+s.by;}
+  return a;
 }
 // ----- dónde está la mano (para que el objeto salga de ahí) -----
 function procHand(tpl,u,arms,k){
@@ -5771,6 +5972,8 @@ function poseBlockFields(b,s){
   const o2=(ks,lab)=>ks.map(k=>`<option value="${esc(k)}"${k===b.p?' selected':''}>${esc(lab(k))}</option>`).join('');
   let h=`<label class="f"><span>Pose</span><select data-b="p" data-re="1"><optgroup label="Poses">${o2(POSE_KEYS,k=>POSES[k].label)}</optgroup><optgroup label="Acciones">${o2(ACT_KEYS,k=>ACTIONS[k].label)}</optgroup>${MYACT.length?`<optgroup label="Tus acciones">${o2(MYACT.map(a=>'u:'+a.id),poseLabel)}</optgroup>`:''}</select></label>`;
   const def=getAction(b.p);if(!def) return h;
+  if(def.inter==='char'){const sc=cur();h+=fSelect('data-b','con','Con quién',[['','El más cercano'],...sc.chars.filter(c=>c.id!==s.obj&&!isBoca(c)).map(c=>[c.id,c.name])],b.con||'',true)+'<p class="note">Se acercan solos. Al ponerla, el otro también la hace al mismo tiempo.</p>';}
+  if(def.inter==='prop'){const sc=cur();h+=fSelect('data-b','obj','Qué objeto toma',[['','(ninguno)'],...sc.props.filter(p=>p.kind==='img').map(p=>[p.id,p.name])],b.obj||'',true)+'<p class="note">Lo agarra a la mitad de la acción y ya no lo suelta en esta escena. Ponlo cerca de la mano.</p>';}
   const hs=(def.hold||[]).find(x=>x.alt);
   if(hs) h+=fSelect('data-b','item','Objeto',hs.alt.filter(k=>ACC[k]).map(k=>[k,ACC[k].label]),itemFor(def,hs,b),true);
   if(def.hold&&def.hold.length) h+=fRange('data-b','is','Tamaño del objeto',30,250,Math.round((b.is||1)*100),'pct',5);
@@ -5846,7 +6049,8 @@ function charSections(ch){
   const es=laneState(ch.exprs,S.t,'e','neutral');
   h+=sec('ges','Gestos',exprGrid(ch,es,false)+'<p class="note">Se pone en el cabezal y dura 1.5 s; alárgalo en la línea de tiempo.</p>',{cnt:ch.exprs.length||null});
   const ps=laneState(ch.poses,S.t,'p','reposo'),noArms=ch.tpl==='png'&&!puppetHasArms(ch.puppet);
-  let pb=(noArms?'<p class="note">Sube brazos en "Editar marioneta" para usar poses y acciones.</p>':'')+'<div class="eyebrow">Poses</div>'+pickGrid('pose',POSE_KEYS,k=>POSES[k].label,ps.b?ps.key:null)+'<div class="eyebrow">Acciones</div>'+pickGrid('pose',ACT_KEYS,k=>ACTIONS[k].label,ps.b?ps.key:null);
+  const bases=[['','De pie'],...ACT_KEYS.filter(k=>ACTIONS[k].base).map(k=>[k,ACTIONS[k].base])];
+  let pb=fSelect('data-f','base','Postura',bases,ch.base||'',true)+'<p class="note">Cómo se queda cuando no tiene una pose. Sentado se acomoda solo en el sillón, la silla o la cama que tenga atrás (si no hay, en el piso).</p>'+(noArms?'<p class="note">Sube brazos en "Editar marioneta" para usar poses y acciones.</p>':'')+'<div class="eyebrow">Poses</div>'+pickGrid('pose',POSE_KEYS,k=>POSES[k].label,ps.b?ps.key:null)+'<div class="eyebrow">Acciones</div>'+pickGrid('pose',ACT_KEYS,k=>ACTIONS[k].label,ps.b?ps.key:null);
   if(MYACT.length) pb+='<div class="eyebrow">Tus acciones</div>'+pickGrid('pose',MYACT.map(a=>'u:'+a.id),poseLabel,ps.b?ps.key:null);
   pb+='<div class="btns"><button type="button" class="btn sm" data-act="newAction">+ Crear acción</button></div><p class="note">Se ponen en el cabezal. Las que lanzan algo muestran una diana amarilla en el escenario para apuntar.</p>';
   h+=sec('pos2','Poses y acciones',pb,{cnt:ch.poses.length||null});
@@ -6169,8 +6373,8 @@ function addExpr(key){
 function addPose(key){
   const ch=charById(S.selObj);if(!ch){toast('Selecciona un personaje');return;}
   const t=snap(playing?curTime():S.t),inside=ch.poses.find(b=>t>=b.t0&&t<b.t1),ad=!POSES[key]&&getAction(key),len=ad?Math.max(1,ad.dur):2;
-  if(inside){inside.p=key;delete inside.auto;S.sel={kind:'pose',id:inside.id,obj:ch.id};}
-  else{const t1=snap(freeSlot(ch.poses,t,len));if(t1-t<MIN_BLOCK){toast('Aquí no cabe: mueve el cabezal a un espacio libre');return;}const b={id:'o'+uid(),p:key,t0:t,t1};ch.poses.push(b);ch.poses.sort(byT0);S.sel={kind:'pose',id:b.id,obj:ch.id};}
+  if(inside){inside.p=key;delete inside.auto;S.sel={kind:'pose',id:inside.id,obj:ch.id};interSetup(ch,inside);}
+  else{const t1=snap(freeSlot(ch.poses,t,len));if(t1-t<MIN_BLOCK){toast('Aquí no cabe: mueve el cabezal a un espacio libre');return;}const b={id:'o'+uid(),p:key,t0:t,t1};ch.poses.push(b);ch.poses.sort(byT0);S.sel={kind:'pose',id:b.id,obj:ch.id};interSetup(ch,b);}
   refreshAll();save();toast(`${poseLabel(key)} en ${tc(t).join(':')}`);
 }
 function addMove(){
@@ -8249,12 +8453,12 @@ const PLANTILLAS=[
     textos:[{p:'noticiero',text:'Última hora',v:{x:.5,y:.9,s:1.3},h:{x:.28,y:.9,s:1.1}}],
     guion:'PRESENTADOR: ¡Buenas noches! Estas son las noticias más importantes del día.\nPRESENTADOR: En la colonia se acabaron los tacos antes de las nueve.\nPRESENTADOR: ¡No puede ser! Los vecinos ya están haciendo fila desde la mañana.'},
   {k:'podcast',label:'Podcast de dos',desc:'Dos en el sillón platicando',fondo:'sala',cam:'cortes',
-    chars:[{t:'ajolote',n:'Ajolote',v:{x:.3,y:.62,s:1.55},h:{x:.36,y:.58,s:.95}},{t:'gato',n:'Gato',v:{x:.72,y:.62,s:1.55,f:1},h:{x:.64,y:.58,s:.95,f:1}}],
-    imgs:[{k:'casaSillonDeDosPlazas',v:{x:.5,y:.72,s:2.6},h:{x:.5,y:.72,s:1.6}}],
-    textos:[{p:'titulo',text:'El podcast',v:{x:.5,y:.13,s:2.3},h:{x:.5,y:.12,s:1.7}}],
+    chars:[{t:'ajolote',n:'Ajolote',b:'sentado',v:{x:.3,y:.56,s:1.35},h:{x:.38,y:.44,s:.75}},{t:'gato',n:'Gato',b:'sentado',v:{x:.7,y:.56,s:1.35,f:1},h:{x:.62,y:.44,s:.75,f:1}}],
+    imgs:[{k:'casaSillonDeDosPlazas',v:{x:.5,y:.74,s:3.3},h:{x:.5,y:.74,s:1.8}}],
+    textos:[{p:'titulo',text:'El podcast',v:{x:.5,y:.13,s:2.3},h:{x:.5,y:.1,s:1.5}}],
     guion:'AJOLOTE: ¡Hola a todos! Bienvenidos a un episodio más.\nGATO: Hoy vamos a hablar de algo muy serio.\nAJOLOTE: ¿De qué?\nGATO: De por qué los lunes llegan tan rápido.\nAJOLOTE: Jajaja, no manches, eso sí es un misterio.'},
   {k:'consultorio',label:'Consultorio',desc:'Psicóloga y paciente en el diván',fondo:'oficina',cam:'cortes',
-    chars:[{t:'gato',n:'Psicóloga',v:{x:.74,y:.6,s:1.45,f:1},h:{x:.72,y:.56,s:.95,f:1}},{t:'ajolote',n:'Paciente',v:{x:.3,y:.66,s:1.45},h:{x:.32,y:.6,s:.95}}],
+    chars:[{t:'gato',n:'Psicóloga',b:'sentado',v:{x:.76,y:.58,s:1.3,f:1},h:{x:.74,y:.54,s:.85,f:1}},{t:'ajolote',n:'Paciente',b:'sentado',v:{x:.36,y:.62,s:1.3},h:{x:.36,y:.58,s:.85}}],
     imgs:[{k:'casaDivan',v:{x:.32,y:.78,s:2.1},h:{x:.32,y:.78,s:1.25}},{k:'casaSillonCuero',v:{x:.76,y:.74,s:1.6},h:{x:.74,y:.74,s:1}}],
     guion:'PSICÓLOGA: Cuéntame, ¿cómo te has sentido esta semana?\nPACIENTE: Pues bien, creo. Pero siento que el refri me juzga.\nPSICÓLOGA: Mmm, ¿y por qué crees que te juzga?\nPACIENTE: Porque lo abro cada cinco minutos y nunca hay nada nuevo.'},
   {k:'salon',label:'Salón de clases',desc:'Maestra y alumno',fondo:'salonClases',cam:'cortes',
@@ -8286,10 +8490,10 @@ async function plantillaArmar(sc,P){
   for(const im of P.imgs||[]){
     const it=REC_IMGS.find(x=>x.k===im.k);if(!it) continue;
     const id=await recAsset(it.src,it.label+'.'+it.src.split('.').pop()),q=im[L];addMedia(id,'img');
-    const p=newProp('img',{aid:id,name:it.label.replace(/\s*\(va enfrente[^)]*\)/,''),x:q.x,y:q.y,scale:q.s,flip:!!q.f,t0:0,t1:6,ent:'corte',whole:true,layer:im.layer||it.layer||'frente'});
+    const p=newProp('img',{aid:id,name:it.label.replace(/\s*\(va enfrente[^)]*\)/,''),x:q.x,y:q.y,scale:q.s,flip:!!q.f,t0:0,t1:6,ent:'corte',whole:true,layer:im.layer||it.layer||'frente',rec:it.k});
     sc.props.push(p);ids[im.id||im.k]=p.id;
   }
-  for(const c of P.chars){const q=c[L],ch=newChar(c.t,{name:c.n,x:q.x,y:q.y,scale:q.s,flip:!!q.f});sc.chars.push(ch);ids[c.id||c.n]=ch.id;}
+  for(const c of P.chars){const q=c[L],ch=newChar(c.t,Object.assign({name:c.n,x:q.x,y:q.y,scale:q.s,flip:!!q.f},c.b?{base:c.b}:{}));sc.chars.push(ch);ids[c.id||c.n]=ch.id;}
   for(const tx of P.textos||[]){
     const q=tx[L],p=newProp('texto',Object.assign({},TEXT_PRESETS[tx.p]||{},{name:tx.text,text:tx.text,x:q.x,y:q.y,t0:0,t1:6,whole:true,ent:'corte',screen:true},q.s?{scale:q.s}:{}));
     delete p.label;sc.props.push(p);
@@ -8314,7 +8518,7 @@ async function plantillaUsar(k){
 // miniatura: el fondo de Bocón con los personajes encima
 function plantillaMini(canvas,P){
   const {c,w,h}=fitCanvas(canvas),L=plLado(),sc=newScene({camOn:false});
-  for(const ch of P.chars){const q=ch[L];sc.chars.push(newChar(ch.t,{x:q.x,y:q.y,scale:q.s,flip:!!q.f,seed:7}));}
+  for(const ch of P.chars){const q=ch[L];sc.chars.push(newChar(ch.t,Object.assign({x:q.x,y:q.y,scale:q.s,flip:!!q.f,seed:7},ch.b?{base:ch.b}:{})));}
   try{drawScene(c,w,h,sc,.6,{transparent:true});}catch(e){}
 }
 function openPlantillas(){
@@ -10771,7 +10975,7 @@ const REC_IMGS=[
   {k:'cajaSuper',label:'Caja del súper (va enfrente)',src:'recursos/imagenes/caja-del-super.webp',cat:'Cosas'},
   {k:'pantallaTurnos',label:'Pantalla de turnos',src:'recursos/imagenes/pantalla-de-turnos.webp',cat:'Cosas'},
   {k:'ticketTurno',label:'Ticket de turno',src:'recursos/imagenes/ticket-de-turno.webp',cat:'Cosas'},
-  {k:'sillaEspera',label:'Silla de espera',src:'recursos/imagenes/silla-de-espera.webp',cat:'Cosas',layer:'atras'},
+  {k:'sillaEspera',seat:[.2,.8,.58],label:'Silla de espera',src:'recursos/imagenes/silla-de-espera.webp',cat:'Cosas',layer:'atras'},
   {k:'escritorioOficina',label:'Escritorio de oficina (va enfrente)',src:'recursos/imagenes/escritorio-de-oficina.webp',cat:'Cosas'},
   {k:'lapida',label:'Lápida',src:'recursos/imagenes/lapida.webp',cat:'Cosas',layer:'atras'},
   {k:'icoCerebro',label:'Cerebro',src:'recursos/imagenes/iconos/cerebro.webp',cat:'Cosas'},
@@ -10897,15 +11101,15 @@ const REC_IMGS=[
   {k:'cocProcesadorDeAlimentos2',label:'Procesador de alimentos (2)',src:'recursos/imagenes/cocina/procesador-de-alimentos-2.webp',cat:'Cocina',pro:1},
   {k:'cocBatidoraDePedestalRoja',label:'Batidora de pedestal roja',src:'recursos/imagenes/cocina/batidora-de-pedestal-roja.webp',cat:'Cocina',pro:1},
   {k:'cocCafeteraDeGoteo',label:'Cafetera de goteo',src:'recursos/imagenes/cocina/cafetera-de-goteo.webp',cat:'Cocina',pro:1},
-  {k:'casaSillonDeDosPlazas',label:'Sillón de dos plazas',src:'recursos/imagenes/casa/sillon-de-dos-plazas.webp',cat:'Casa',layer:'atras'},
-  {k:'casaSillaMadera',label:'Silla de madera',src:'recursos/imagenes/casa/silla-de-madera.webp',cat:'Casa',layer:'atras'},
-  {k:'casaCama',label:'Cama',src:'recursos/imagenes/casa/cama.webp',cat:'Casa',layer:'atras'},
+  {k:'casaSillonDeDosPlazas',seat:[.14,.86,.56],label:'Sillón de dos plazas',src:'recursos/imagenes/casa/sillon-de-dos-plazas.webp',cat:'Casa',layer:'atras'},
+  {k:'casaSillaMadera',seat:[.28,.72,.58],label:'Silla de madera',src:'recursos/imagenes/casa/silla-de-madera.webp',cat:'Casa',layer:'atras'},
+  {k:'casaCama',seat:[.1,.9,.6],label:'Cama',src:'recursos/imagenes/casa/cama.webp',cat:'Casa',layer:'atras'},
   {k:'casaMesaDeCentro',label:'Mesa de centro',src:'recursos/imagenes/casa/mesa-de-centro.webp',cat:'Casa',layer:'atras'},
   {k:'casaRefrigerador',label:'Refrigerador',src:'recursos/imagenes/casa/refrigerador.webp',cat:'Casa',layer:'atras'},
-  {k:'casaSillonIndividual',label:'Sillón individual',src:'recursos/imagenes/casa/sillon-individual.webp',cat:'Casa',layer:'atras',pro:1},
-  {k:'casaDivan',label:'Diván de psicólogo',src:'recursos/imagenes/casa/divan-de-psicologo.webp',cat:'Casa',layer:'atras'},
-  {k:'casaSillonCuero',label:'Sillón de cuero',src:'recursos/imagenes/casa/sillon-de-cuero.webp',cat:'Casa',layer:'atras'},
-  {k:'casaSillonDeMama',label:'Sillón floreado de mamá',src:'recursos/imagenes/casa/sillon-de-mama.webp',cat:'Casa',layer:'atras',pro:1},
+  {k:'casaSillonIndividual',seat:[.26,.74,.63],label:'Sillón individual',src:'recursos/imagenes/casa/sillon-individual.webp',cat:'Casa',layer:'atras',pro:1},
+  {k:'casaDivan',seat:[.3,.95,.62],label:'Diván de psicólogo',src:'recursos/imagenes/casa/divan-de-psicologo.webp',cat:'Casa',layer:'atras'},
+  {k:'casaSillonCuero',seat:[.24,.76,.61],label:'Sillón de cuero',src:'recursos/imagenes/casa/sillon-de-cuero.webp',cat:'Casa',layer:'atras'},
+  {k:'casaSillonDeMama',seat:[.26,.74,.61],label:'Sillón floreado de mamá',src:'recursos/imagenes/casa/sillon-de-mama.webp',cat:'Casa',layer:'atras',pro:1},
   {k:'casaLibrero',label:'Librero',src:'recursos/imagenes/casa/librero.webp',cat:'Casa',layer:'atras',pro:1},
   {k:'casaBuroConLampara',label:'Buró con lámpara',src:'recursos/imagenes/casa/buro-con-lampara.webp',cat:'Casa',layer:'atras',pro:1},
   {k:'casaComedor',label:'Comedor',src:'recursos/imagenes/casa/comedor.webp',cat:'Casa',layer:'atras',pro:1},
@@ -10915,7 +11119,7 @@ const REC_IMGS=[
   {k:'casaComoda',label:'Cómoda',src:'recursos/imagenes/casa/comoda.webp',cat:'Casa',layer:'atras',pro:1}
 ];
 // gestos (EXPR) y acciones (ACTIONS) de la app que son de Pro; los demás son gratis
-const REC_PRO=new Set(['orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
+const REC_PRO=new Set(['patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
 const PRO_STAR='<i class="pro-tag" title="Bocón Pro">✦</i>';
 const recTag=k=>!isPro()&&REC_PRO.has(k)?PRO_STAR:'';
 const recItemTag=it=>it.pro&&!isPro()?PRO_STAR:'';
@@ -11018,7 +11222,7 @@ function openRecImgs(){
 }
 async function useRecImg(k){
   const it=REC_IMGS.find(x=>x.k===k);if(!it||!recItemRoom(it)) return;
-  try{const id=await recAsset(it.src,it.label+'.'+it.src.split('.').pop());addMedia(id,'img');const p=placeImage(id,{t:S.t});if(p&&it.layer){p.layer=it.layer;refreshAll();save();}toast(`«${it.label}» en la escena`);}
+  try{const id=await recAsset(it.src,it.label+'.'+it.src.split('.').pop());addMedia(id,'img');const p=placeImage(id,{t:S.t});if(p){p.rec=it.k;if(it.layer) p.layer=it.layer;refreshAll();save();}toast(`«${it.label}» en la escena`);}
   catch(e){toast('No pude traer la imagen; revisa tu internet');}
 }
 // ===== Dibujar con IA (Trazo): unos cuantos al mes gratis (con cuenta) y más con Bocón Pro =====
