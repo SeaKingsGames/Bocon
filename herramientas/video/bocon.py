@@ -244,12 +244,6 @@ class Bocon:
                     {'l': lineas, 'm': mapa, 'o': o})
         return r
 
-    def vista(self, ch, v=0, giro=None):
-        """Hacia dónde mira: 0 de frente, .5 / -.5 de 3/4 (derecha / izquierda), 1 / -1 de perfil. Con giro='auto'
-        (así viene) voltea solo hacia quien mira y al caminar; 'caminar' solo al caminar; 'no' nunca.
-        Para voltear en un momento: b.accion(ch, 'reposo', t0, t1, vista=1)."""
-        self.js("const o=arg,ch=cur().chars.find(c=>c.id===o.ch);ch.vista=o.v?String(o.v):'';if(o.g) ch.giro=o.g;refreshAll();", {'ch': ch, 'v': v, 'g': giro})
-
     def postura(self, ch, clave):
         """Postura base: 'sentado' (se acomoda solo en el sillón, silla o cama que tenga atrás; si no, en el piso),
         'hincado', 'agacharse' o None (de pie). Las poses sin piernas (saludar, el celular…) se hacen sin pararse."""
@@ -259,7 +253,7 @@ class Bocon:
         """Una acción en la línea de tiempo. Para 'abrazar', 'darMano' y 'chocarManos', con = id del otro (o el más
         cercano); el otro también la hace al mismo tiempo. Para 'tomarObjeto', obj = id de la imagen (o la más cercana):
         la agarra a la mitad y ya no la suelta en la escena. Regresa el id del bloque."""
-        return self.js("""const o=arg,ch=cur().chars.find(c=>c.id===o.ch),d=getAction(o.k)||(POSES[o.k]?{dur:2}:null);if(!d) throw new Error('No existe la acción '+o.k);
+        return self.js("""const o=arg,ch=cur().chars.find(c=>c.id===o.ch),d=getAction(o.k);if(!d) throw new Error('No existe la acción '+o.k);
             const b=Object.assign({id:'o'+uid(),p:o.k,t0:o.t0,t1:o.t1==null?o.t0+d.dur:o.t1},o.x);if(o.con) b.con=o.con;if(o.obj) b.obj=o.obj;
             ch.poses.push(b);ch.poses.sort(byT0);interSetup(ch,b);refreshAll();return b.id;""",
                        {'ch': ch, 'k': clave, 't0': t0, 't1': t1, 'con': con, 'obj': obj, 'x': campos})

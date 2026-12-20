@@ -60,7 +60,6 @@ with Bocon() as b:
     b.musica(estilo='tonta')
     b.exportar('banco.mp4')
 ```
-- `b.vista(ch, .5)`: hacia dónde mira (0 de frente, ±.5 de 3/4, ±1 de perfil; positivo = a la derecha). Por defecto voltea solo hacia quien mira y al caminar (`giro='caminar'` o `'no'` para cambiarlo). Para voltear un rato: `b.accion(ch, 'reposo', 2, 4, vista=1)`.
 - `b.postura(ch, 'sentado')`: postura base (`sentado`, `hincado`, `agacharse` o `None`). Sentado se acomoda solo en el mueble que tenga atrás (sillón, silla, diván, cama); si no hay, en el piso.
 - `b.accion(ch, 'abrazar', 1.0, con=otro)`: acciones con otro personaje (`abrazar`, `darMano`, `chocarManos`: se acercan solos y el otro también la hace) o con un objeto (`tomarObjeto`, `obj=id_imagen`: lo agarra a la mitad y se lo queda). También sirve para `patada`, `proponer`, etc.
 - `b.dialogo(audio, lineas, colores)`: un audio con varias voces. Cada línea va al personaje que la dice (solo él mueve la boca) y sus subtítulos salen de su color.
