@@ -4769,6 +4769,8 @@ const ACTIONS={
     keys:[{t:0},{t:.4,B:[-.5,.18]},{t:.8,B:[-.64,-.6],head:-6,irB:-35},{t:1.3,B:[-.64,-.6],head:-6,irB:-35},{t:1.65,B:[-.5,.18]},{t:3,B:[-.5,.18]}]},
   arribaDer:{label:'Señalar arriba (der.)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
     keys:[{t:0},{t:.22,B:{a:[138,-6]},head:-4,gaze:[.55,-.85],e:'out'},{t:.5,B:{a:[133,-2]},head:-3,gaze:[.55,-.85]},{t:.95,B:{a:[138,-7]},head:-4,gaze:[.55,-.85]},{t:1.4,B:{a:[133,-2]},head:-3,gaze:[.55,-.85]}]},
+  afuera:{label:'¡Para afuera! (señalar la salida)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
+    keys:[{t:0},{t:.16,A:{a:[40,96]},B:{a:[52,-92]},lean:4,head:3,by:.02,e:'out'},{t:.32,A:{a:[98,-4]},B:{a:[52,-92]},lean:-5,head:4,gaze:[.55,0],by:-.03,e:'out'},{t:.5,A:{a:[93,-2]},B:{a:[52,-92]},lean:-3,head:3,gaze:[.55,0]},{t:.72,A:{a:[104,-10]},B:{a:[52,-92]},lean:-1,head:1,gaze:[.55,0],by:.02},{t:.94,A:{a:[92,-2]},B:{a:[52,-92]},lean:-5,head:4,gaze:[.55,0],by:-.02,e:'out'},{t:1.4,A:{a:[93,-2]},B:{a:[52,-92]},lean:-3,head:3,gaze:[.55,0]}]},
   arribaIzq:{label:'Señalar arriba (izq.)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
     keys:[{t:0},{t:.22,A:{a:[138,-6]},head:4,gaze:[-.55,-.85],e:'out'},{t:.5,A:{a:[133,-2]},head:3,gaze:[-.55,-.85]},{t:.95,A:{a:[138,-7]},head:4,gaze:[-.55,-.85]},{t:1.4,A:{a:[133,-2]},head:3,gaze:[-.55,-.85]}]},
   explicar:{label:'Explicar (una mano)',dur:2.4,loop:[.45,1.15],front:'',thumb:.5,
@@ -10819,7 +10821,7 @@ const REC_IMGS=[
   {k:'vela',label:'Vela',src:'recursos/imagenes/vela.webp',cat:'Cosas'},
   {k:'incienso',label:'Incienso con humito',src:'recursos/imagenes/incienso.webp',cat:'Cosas'},
   {k:'camaCabecera',label:'Cama: cabecera',src:'recursos/imagenes/cama-cabecera.webp',cat:'Casa',layer:'atras',pro:1},
-  {k:'camaCobija',label:'Cama: cobija',src:'recursos/imagenes/cama-cobija.webp',cat:'Casa',pro:1},
+  {k:'camaCobija',label:'Cama: cobija',src:'recursos/imagenes/cama-cobija.webp',cat:'Casa',pro:1},{k:'almohada',label:'Almohada',src:'recursos/imagenes/almohada.webp',cat:'Casa'},
   {k:'carrito',label:'Carrito de juguete',src:'recursos/imagenes/carrito.webp',cat:'Juguetes'},
   {k:'muneca',label:'Muñeca',src:'recursos/imagenes/muneca.webp',cat:'Juguetes',pro:1},
   {k:'bloques',label:'Bloques ABC',src:'recursos/imagenes/bloques.webp',cat:'Juguetes',pro:1},
@@ -11143,7 +11145,7 @@ const REC_IMGS=[
   {k:'casaComoda',label:'Cómoda',src:'recursos/imagenes/casa/comoda.webp',cat:'Casa',layer:'atras',pro:1}
 ];
 // gestos (EXPR) y acciones (ACTIONS) de la app que son de Pro; los demás son gratis
-const REC_PRO=new Set(['puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
+const REC_PRO=new Set(['afuera','puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
 const PRO_STAR='<i class="pro-tag" title="Bocón Pro">✦</i>';
 const recTag=k=>!isPro()&&REC_PRO.has(k)?PRO_STAR:'';
 const recItemTag=it=>it.pro&&!isPro()?PRO_STAR:'';
