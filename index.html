@@ -2573,6 +2573,7 @@ function bodyM(M,ch,u,act,rot,spin){
   if(r) M=M.translate(0,foot).rotate(r*D).translate(0,-foot);
   if(spin) M=M.translate(0,foot*.45).rotate(spin*D).translate(0,-foot*.45);
   if(act&&act.sq) M=M.translate(0,foot).scale(1-act.sq*.5,1+act.sq).translate(0,-foot);
+  if(act&&act.vu&&act.vu%1){const q=Math.cos(act.vu*2*Math.PI);M=M.scale(Math.abs(q)<.2?(q<0?-.2:.2):q,1);}// dar vueltas sobre sí mismo (vu = vueltas)
   if(ch.tpl==='png'){const k=puppetK(ch,u);M=M.scale(ch.flip?-k:k,k);}else if(ch.flip) M=M.scale(-1,1);
   return M;
 }
@@ -4711,7 +4712,7 @@ function ikArm(x,y,L1,L2,bendUp){
 const REST_ARM=[14,6];
 // ----- acciones listas para usar -----
 // cada cuadro: t (segundos), A/B = mano [x,y] desde el hombro (x hacia afuera) o {a:[hombro,codo]}, lean = inclinar cuerpo, head = inclinar cabeza, gaze = mirada,
-// irA/irB = giro del objeto, bx = avanzar, by = saltar, sq = estirar (+) o aplastar (−), ex = gesto, e = cómo llega (in, out, lin, back, step)
+// vu = vueltas sobre sí mismo (1 = una vuelta), irA/irB = giro del objeto, bx = avanzar, by = saltar, sq = estirar (+) o aplastar (−), ex = gesto, e = cómo llega (in, out, lin, back, step)
 // acostado en el piso: se recorre hacia donde cae y se sube la mitad del ancho del cuerpo
 const LIE_BX=1.5,LIE_BY=.72;
 const ACTIONS={
@@ -4833,6 +4834,8 @@ const ACTIONS={
     keys:[{t:0},{t:.4,kneel:1,A:[-.66,.4],B:[-.66,.4],head:-3,gaze:[0,-.4],e:'out'},{t:1.7,kneel:1,A:[-.66,.38],B:[-.66,.38],head:3,gaze:[0,-.45]},{t:3,kneel:1,A:[-.66,.4],B:[-.66,.4],head:-3,gaze:[0,-.4]}]},
   agacharse:{label:'Agacharse',base:'Agachado',dur:2.5,thumb:1,loop:[.3,2.5],
     keys:[{t:0},{t:.3,by:-.14,LA:[.14,-.14],LB:[.14,-.14],kf:0,A:[-.2,.55],B:[-.2,.55],head:3,e:'out'},{t:1.4,by:-.16,LA:[.14,-.16],LB:[.14,-.16],kf:0,A:[-.22,.55],B:[-.22,.55],head:-2},{t:2.5,by:-.14,LA:[.14,-.14],LB:[.14,-.14],kf:0,A:[-.2,.55],B:[-.2,.55],head:3}]},
+  vuelta:{label:'Dar una vuelta',dur:2.2,front:'',thumb:1.7,
+    keys:[{t:0},{t:.22,sq:-.12,A:{a:[30,-40]},B:{a:[30,-40]},e:'out'},{t:.36,by:.05,sq:.05,A:{a:[74,14]},B:{a:[74,14]},vu:0},{t:1.2,by:.05,sq:.03,A:{a:[80,8]},B:{a:[80,8]},vu:2,e:''},{t:1.34,sq:-.12,A:{a:[66,30]},B:{a:[66,30]},e:'out'},{t:1.6,A:{a:[48,-118]},B:{a:[104,24]},lean:-4,head:6,e:'back'},{t:1.95,A:{a:[48,-118]},B:{a:[100,20]},lean:-3,head:5}]},
   puntitas:{label:'De puntitas (a escondidas)',dur:1.6,loop:[.2,1.4],front:'AB',thumb:.5,
     keys:[{t:0},{t:.2,A:[-.26,-.26],B:[-.26,-.26],LA:[.06,-.16],kf:.2,by:.08,lean:5,head:-6,gaze:[.6,-.1],ex:'picaro',e:'out'},{t:.5,A:[-.28,-.22],B:[-.28,-.22],by:.01,sq:-.04,lean:2,head:-4,gaze:[.4,0]},{t:.8,A:[-.26,-.26],B:[-.26,-.26],LB:[-.06,-.16],kf:.2,by:.08,lean:-5,head:6,gaze:[-.6,-.1],e:'out'},{t:1.1,A:[-.28,-.22],B:[-.28,-.22],by:.01,sq:-.04,lean:-2,head:4,gaze:[-.4,0]},{t:1.4,A:[-.26,-.26],B:[-.26,-.26],LA:[.06,-.16],kf:.2,by:.08,lean:5,head:-6,gaze:[.6,-.1]}]},
   patada:{label:'Patada',dur:1.3,thumb:.5,
@@ -4973,7 +4976,7 @@ function compileAction(def){
   // el hombro va por el camino corto de una pose a otra (sin dar la vuelta completa al brazo)
   const cont=(v,p)=>{if(p){v=v.slice();v[0]=p[0]+((((v[0]-p[0])%360)+540)%360-180);}return v;};
   c.K=raw.map(k=>{const q={t:k.t,e:k.e||'',A:cont(resolveArm(k.A),prev&&prev.A),B:cont(resolveArm(k.B),prev&&prev.B),lean:k.lean||0,head:k.head||0,gaze:k.gaze||null,irA:k.irA!=null?k.irA:prev?prev.irA:0,irB:k.irB!=null?k.irB:prev?prev.irB:0,
-    bx:k.bx||0,by:k.by||0,sq:k.sq||0,ex:k.ex!=null?k.ex:prev?prev.ex:'',ls:!!k.loopStart,
+    bx:k.bx||0,by:k.by||0,sq:k.sq||0,vu:k.vu!=null?k.vu:prev?prev.vu:0,ex:k.ex!=null?k.ex:prev?prev.ex:'',ls:!!k.loopStart,
     sit:k.sit||0,kneel:k.kneel||0,LA:k.LA||[0,0],LB:k.LB||[0,0],kf:k.kf!=null?k.kf:prev?prev.kf:.5};prev=q;return q;});
   c.legs=raw.some(k=>k.sit||k.kneel||k.LA||k.LB);
   if(!c.K.length) c.K=[{t:0,e:'',A:REST_ARM.slice(),B:REST_ARM.slice(),lean:0,head:0,gaze:null,irA:0,irB:0,bx:0,by:0,sq:0,ex:'',sit:0,kneel:0,LA:[0,0],LB:[0,0],kf:.5}];
@@ -5007,7 +5010,7 @@ function actState(def,lt,b){
     hold.push({id:'_h'+h.side,k,at:h.side==='A'?'manoA':'manoB',x:h.x||0,y:h.y||0,s:(d.s||1)*(h.s||1)*(b&&b.is||1),r:ir[h.side]||0,fx:!!h.fx,col:h.col||'',back:false,follow:false,cr:true});
   }
   const Z=[0,0],a0=k0.LA||Z,a1=k1.LA||Z,b0=k0.LB||Z,b1=k1.LB||Z;
-  return {arms,lean:L(k0.lean,k1.lean),head:L(k0.head,k1.head),gaze,hold,ir,bx:L(k0.bx,k1.bx),by:L(k0.by,k1.by),sq:L(k0.sq,k1.sq),ex:ck.ex||'',exFrom:fromEx||'',exK:clamp((T-ck.t)/.15,0,1),T,
+  return {arms,lean:L(k0.lean,k1.lean),head:L(k0.head,k1.head),gaze,hold,ir,bx:L(k0.bx,k1.bx),by:L(k0.by,k1.by),sq:L(k0.sq,k1.sq),vu:L(k0.vu||0,k1.vu||0),ex:ck.ex||'',exFrom:fromEx||'',exK:clamp((T-ck.t)/.15,0,1),T,
     sit:L(k0.sit||0,k1.sit||0),kneel:L(k0.kneel||0,k1.kneel||0),LA:[L(a0[0],a1[0]),L(a0[1],a1[1])],LB:[L(b0[0],b1[0]),L(b0[1],b1[1])],kf:L(k0.kf==null?.5:k0.kf,k1.kf==null?.5:k1.kf)};
 }
 function itemFor(def,h,b){const it=b&&b.item;return it&&h.alt&&h.alt.includes(it)&&ACC[it]?it:h.item;}
@@ -5022,7 +5025,7 @@ function actAt0(ch,t){
     else return null;
   }
   const s=actState(def,lt,b),on=w>.5;
-  return {lean:s.lean*w,head:s.head*w,bx:s.bx*w,by:s.by*w,sq:s.sq*w,gaze:on?s.gaze:null,hold:s.hold,front:def.front||'',def,b,ex:on?s.ex:'',exFrom:on?s.exFrom:'',exK:s.exK,
+  return {lean:s.lean*w,head:s.head*w,bx:s.bx*w,by:s.by*w,sq:s.sq*w,vu:s.vu,gaze:on?s.gaze:null,hold:s.hold,front:def.front||'',def,b,ex:on?s.ex:'',exFrom:on?s.exFrom:'',exK:s.exK,
     sit:s.sit*w,kneel:s.kneel*w,LA:s.LA.map(v=>v*w),LB:s.LB.map(v=>v*w),kf:s.kf,legs:!!def.legs};
 }
 // postura base (sentado, hincado…): cuando no hay pose se queda así, y las poses sin piernas (saludar, el celular…) se hacen sin pararse
@@ -10801,6 +10804,7 @@ const REC_FONDOS=[
   {k:'casita',label:'Casita (cuarto turquesa)',v:'recursos/fondos/casita-vertical.webp',h:'recursos/fondos/casita-horizontal.webp'},
   {k:'calle',label:'Calle de la colonia',v:'recursos/fondos/calle-vertical.webp',h:'recursos/fondos/calle-horizontal.webp'},
   {k:'patioNoche',label:'Patio de noche',v:'recursos/fondos/patio-noche-vertical.webp',h:'recursos/fondos/patio-noche-horizontal.webp'},
+  {k:'parque',label:'Parque con juegos',v:'recursos/fondos/parque-vertical.webp',h:'recursos/fondos/parque-horizontal.webp'},
   {k:'terraceria',label:'Camino de terracería',v:'recursos/fondos/terraceria-vertical.webp',h:'recursos/fondos/terraceria-horizontal.webp'},
   {k:'rayosRetro',label:'Rayos con papel picado (para títulos)',v:'recursos/fondos/rayos-retro-vertical.webp',h:'recursos/fondos/rayos-retro-horizontal.webp'},
   {k:'pradera',label:'Pradera soleada',v:'recursos/fondos/pradera-vertical.webp',h:'recursos/fondos/pradera-horizontal.webp'},
@@ -11158,7 +11162,7 @@ const REC_IMGS=[
   {k:'casaComoda',label:'Cómoda',src:'recursos/imagenes/casa/comoda.webp',cat:'Casa',layer:'atras',pro:1}
 ];
 // gestos (EXPR) y acciones (ACTIONS) de la app que son de Pro; los demás son gratis
-const REC_PRO=new Set(['motociclista','afuera','puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
+const REC_PRO=new Set(['vuelta','motociclista','afuera','puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
 const PRO_STAR='<i class="pro-tag" title="Bocón Pro">✦</i>';
 const recTag=k=>!isPro()&&REC_PRO.has(k)?PRO_STAR:'';
 const recItemTag=it=>it.pro&&!isPro()?PRO_STAR:'';
