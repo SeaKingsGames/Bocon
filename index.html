@@ -4433,6 +4433,13 @@ Object.assign(ACC,{
       c.beginPath();c.moveTo(-.86,-.12);c.bezierCurveTo(-.86,-.36,-.16,-.36,-.16,-.12);c.bezierCurveTo(-.16,.2,-.4,.34,-.51,.34);c.bezierCurveTo(-.62,.34,-.86,.2,-.86,-.12);c.closePath();fill(c,col);stroke(c,ACC_OUT,lw);
       ell(c,-.62,-.14,.08,.04,-.3);fill(c,'rgba(255,255,255,.25)');
     }},
+  moreton:{label:'Ojo morado',at:'ojos',col:'#7a3fa0',s:1,box:[-.95,-.48,-.05,.5],
+    draw(c,col,lw){
+      c.save();c.globalAlpha*=.62;ell(c,-.5,.03,.44,.45);fill(c,col);c.restore();
+      c.save();c.globalAlpha*=.45;ell(c,-.5,.2,.34,.24);fill(c,shade(col,-.35));c.restore();
+      c.lineCap='round';c.beginPath();c.arc(-.5,.02,.4,Math.PI*.2,Math.PI*.8);stroke(c,shade(col,-.4),lw*1.3);
+      c.beginPath();c.moveTo(-.84,-.3);c.lineTo(-.16,-.14);stroke(c,shade(col,-.45),lw*2.4);
+    }},
   lentesAbuelo:{label:'Lentes de abuelito',at:'ojos',col:'#c9a24a',s:1,y:.14,box:[-1.07,-.12,1.07,.38],
     draw(c,col,lw){
       const lens=s=>{c.beginPath();c.moveTo(s*.5-.33,0);c.lineTo(s*.5+.33,0);c.ellipse(s*.5,0,.33,.32,0,0,Math.PI);c.closePath();};
@@ -4769,6 +4776,10 @@ const ACTIONS={
     keys:[{t:0},{t:.4,B:[-.5,.18]},{t:.8,B:[-.64,-.6],head:-6,irB:-35},{t:1.3,B:[-.64,-.6],head:-6,irB:-35},{t:1.65,B:[-.5,.18]},{t:3,B:[-.5,.18]}]},
   arribaDer:{label:'Señalar arriba (der.)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
     keys:[{t:0},{t:.22,B:{a:[138,-6]},head:-4,gaze:[.55,-.85],e:'out'},{t:.5,B:{a:[133,-2]},head:-3,gaze:[.55,-.85]},{t:.95,B:{a:[138,-7]},head:-4,gaze:[.55,-.85]},{t:1.4,B:{a:[133,-2]},head:-3,gaze:[.55,-.85]}]},
+  taparOidos:{label:'Taparse los oídos',dur:2,loop:[.3,1.5],front:'AB',thumb:.5,
+    keys:[{t:0},{t:.3,A:[.34,-1.15],B:[.34,-1.15],sq:-.05,head:-4,e:'out'},{t:.6,A:[.32,-1.12],B:[.32,-1.12],sq:-.03,head:4},{t:.9,A:[.34,-1.15],B:[.34,-1.15],sq:-.05,head:-3},{t:1.2,A:[.32,-1.12],B:[.32,-1.12],sq:-.03,head:4},{t:1.5,A:[.34,-1.15],B:[.34,-1.15],sq:-.05,head:-4}]},
+  motociclista:{label:'Manejar moto (acelerando)',dur:2,loop:[.35,1.55],front:'AB',thumb:.5,
+    keys:[{t:0},{t:.35,by:-.13,LA:[.16,-.12],LB:[.16,-.12],kf:0,A:[.04,-.02],B:[.04,-.02],head:-3,e:'out'},{t:.5,by:-.11,LA:[.16,-.12],LB:[.16,-.12],kf:0,A:[.04,-.04],B:[.1,-.2],head:4,lean:2,bx:.012},{t:.65,by:-.14,LA:[.16,-.12],LB:[.16,-.12],kf:0,A:[.04,0],B:[.04,.04],head:-2,lean:-1,bx:-.012},{t:.8,by:-.11,LA:[.16,-.12],LB:[.16,-.12],kf:0,A:[.04,-.04],B:[.1,-.2],head:4,lean:2,bx:.012},{t:.95,by:-.14,LA:[.16,-.12],LB:[.16,-.12],kf:0,A:[.04,0],B:[.04,.04],head:-3,lean:-1,bx:-.012},{t:1.25,by:-.1,LA:[.16,-.12],LB:[.16,-.12],kf:0,A:[.02,-.08],B:[.14,-.3],head:6,lean:4,bx:.02},{t:1.55,by:-.13,LA:[.16,-.12],LB:[.16,-.12],kf:0,A:[.04,-.02],B:[.04,-.02],head:-3}]},
   afuera:{label:'¡Para afuera! (señalar la salida)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
     keys:[{t:0},{t:.16,A:{a:[40,96]},B:{a:[52,-92]},lean:4,head:3,by:.02,e:'out'},{t:.32,A:{a:[98,-4]},B:{a:[52,-92]},lean:-5,head:4,gaze:[.55,0],by:-.03,e:'out'},{t:.5,A:{a:[93,-2]},B:{a:[52,-92]},lean:-3,head:3,gaze:[.55,0]},{t:.72,A:{a:[104,-10]},B:{a:[52,-92]},lean:-1,head:1,gaze:[.55,0],by:.02},{t:.94,A:{a:[92,-2]},B:{a:[52,-92]},lean:-5,head:4,gaze:[.55,0],by:-.02,e:'out'},{t:1.4,A:{a:[93,-2]},B:{a:[52,-92]},lean:-3,head:3,gaze:[.55,0]}]},
   arribaIzq:{label:'Señalar arriba (izq.)',dur:2,loop:[.5,1.4],front:'',thumb:.6,
@@ -9658,7 +9669,7 @@ const isPro=()=>PLAN.mode!=='free';
 const LEGAL={terminos:'https://www.seakingsstudios.com/terminos-bocon',privacidad:'https://www.seakingsstudios.com/privacidad-bocon'};
 const legalLinks=txt=>`<p class="note legal">${txt} <a href="${LEGAL.terminos}" target="_blank" rel="noopener">términos</a> y el <a href="${LEGAL.privacidad}" target="_blank" rel="noopener">aviso de privacidad</a>.</p>`;
 // ----- lo que es de Pro (solo cuenta cuando ya hay cuentas: sin configurar, todo abierto) -----
-const ACC_PRO=new Set(['turbante','sotana','billetes','gorraOficial','gorroPreso','sombreroPirata','gorroChef','sombreroMago','monoculo','parche','lentesAbuelo','barba','cicatriz','curita','alasAngel','alasMurcielago','collar','cadena','paliacate','preso','comandante','chaleco','tunica','delantal','saco','lampara','baston','tridente','catalejo','cuchara','brazaletes','arpa','pergamino','grillete','babuchas','pantuflas','uniformeNaranja','tubos']);
+const ACC_PRO=new Set(['turbante','sotana','billetes','gorraOficial','gorroPreso','sombreroPirata','gorroChef','sombreroMago','monoculo','parche','lentesAbuelo','moreton','barba','cicatriz','curita','alasAngel','alasMurcielago','collar','cadena','paliacate','preso','comandante','chaleco','tunica','delantal','saco','lampara','baston','tridente','catalejo','cuchara','brazaletes','arpa','pergamino','grillete','babuchas','pantuflas','uniformeNaranja','tubos']);
 const FREE_CHARS=2,TTS_FREE=200;
 // ¿cabe otro personaje en la escena? (las bocas sobre fotos no cuentan)
 function charRoom(){if(isPro()) return true;if(cur().chars.filter(c=>!isBoca(c)).length<FREE_CHARS) return true;openPro('Tener más de '+FREE_CHARS+' personajes en la escena','Si no, quita uno de la escena para poner otro.');return false;}
@@ -10790,6 +10801,8 @@ const REC_FONDOS=[
   {k:'casita',label:'Casita (cuarto turquesa)',v:'recursos/fondos/casita-vertical.webp',h:'recursos/fondos/casita-horizontal.webp'},
   {k:'calle',label:'Calle de la colonia',v:'recursos/fondos/calle-vertical.webp',h:'recursos/fondos/calle-horizontal.webp'},
   {k:'patioNoche',label:'Patio de noche',v:'recursos/fondos/patio-noche-vertical.webp',h:'recursos/fondos/patio-noche-horizontal.webp'},
+  {k:'terraceria',label:'Camino de terracería',v:'recursos/fondos/terraceria-vertical.webp',h:'recursos/fondos/terraceria-horizontal.webp'},
+  {k:'rayosRetro',label:'Rayos con papel picado (para títulos)',v:'recursos/fondos/rayos-retro-vertical.webp',h:'recursos/fondos/rayos-retro-horizontal.webp'},
   {k:'pradera',label:'Pradera soleada',v:'recursos/fondos/pradera-vertical.webp',h:'recursos/fondos/pradera-horizontal.webp'},
   {k:'calleFrente',label:'Calle de la colonia (de frente)',v:'recursos/fondos/calle-de-frente-vertical.webp',h:'recursos/fondos/calle-de-frente-horizontal.webp'},
   {k:'mictlan',label:'Mictlán',v:'recursos/fondos/mictlan-vertical.webp',h:'recursos/fondos/mictlan-horizontal.webp',pro:1},
@@ -10815,7 +10828,7 @@ const REC_IMGS=[
   {k:'tiempoBoca',label:'El Tiempo: boca abierta',src:'recursos/imagenes/el-tiempo/boca.webp',cat:'Personajes',pro:1},
   {k:'tiempoManecillas',label:'El Tiempo: manecillas (gíralas)',src:'recursos/imagenes/el-tiempo/manecillas.webp',cat:'Personajes',pro:1},
   {k:'tiempoMano',label:'El Tiempo: mano',src:'recursos/imagenes/el-tiempo/mano.webp',cat:'Personajes',pro:1},
-  {k:'perfume',label:'Perfume',src:'recursos/imagenes/perfume.webp',cat:'Cosas'},
+  {k:'perfume',label:'Perfume',src:'recursos/imagenes/perfume.webp',cat:'Cosas'},{k:'moto',label:'Moto',src:'recursos/imagenes/moto.webp',cat:'Cosas',pro:1},
   {k:'chancla',label:'Chancla',src:'recursos/imagenes/chancla.webp',cat:'Cosas',pro:1},
   {k:'multitud',label:'Multitud festejando',src:'recursos/imagenes/multitud-festejando.webp',cat:'Redes',pro:1},
   {k:'vela',label:'Vela',src:'recursos/imagenes/vela.webp',cat:'Cosas'},
@@ -11062,7 +11075,7 @@ const REC_IMGS=[
   {k:'senSenalRedondaAmarillaVacia',label:'Señal redonda amarilla (vacía)',src:'recursos/imagenes/senales/senal-redonda-amarilla-vacia.webp',cat:'Señales',pro:1},
   {k:'senSenalDeProhibidoVacia',label:'Señal de prohibido (vacía)',src:'recursos/imagenes/senales/senal-de-prohibido-vacia.webp',cat:'Señales',pro:1},
   {k:'senInformacion',label:'Información',src:'recursos/imagenes/senales/informacion.webp',cat:'Señales',pro:1},
-  {k:'efeDestelloDeGolpe',label:'Destello de golpe',src:'recursos/imagenes/efectos/destello-de-golpe.webp',cat:'Efectos cartoon'},{k:'roncha',label:'Roncha de piquete',src:'recursos/imagenes/roncha.webp',cat:'Efectos cartoon'},
+  {k:'efeDestelloDeGolpe',label:'Destello de golpe',src:'recursos/imagenes/efectos/destello-de-golpe.webp',cat:'Efectos cartoon'},{k:'roncha',label:'Roncha de piquete',src:'recursos/imagenes/roncha.webp',cat:'Efectos cartoon'},{k:'flamazo',label:'Flamazo de escape',src:'recursos/imagenes/flamazo-escape.webp',cat:'Efectos cartoon'},
   {k:'efeRayo',label:'Rayo',src:'recursos/imagenes/efectos/rayo.webp',cat:'Efectos cartoon'},
   {k:'efeExplosion',label:'Explosión',src:'recursos/imagenes/efectos/explosion.webp',cat:'Efectos cartoon'},
   {k:'efeGotasDeAgua',label:'Gotas de agua',src:'recursos/imagenes/efectos/gotas-de-agua.webp',cat:'Efectos cartoon'},
@@ -11145,7 +11158,7 @@ const REC_IMGS=[
   {k:'casaComoda',label:'Cómoda',src:'recursos/imagenes/casa/comoda.webp',cat:'Casa',layer:'atras',pro:1}
 ];
 // gestos (EXPR) y acciones (ACTIONS) de la app que son de Pro; los demás son gratis
-const REC_PRO=new Set(['afuera','puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
+const REC_PRO=new Set(['motociclista','afuera','puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
 const PRO_STAR='<i class="pro-tag" title="Bocón Pro">✦</i>';
 const recTag=k=>!isPro()&&REC_PRO.has(k)?PRO_STAR:'';
 const recItemTag=it=>it.pro&&!isPro()?PRO_STAR:'';
