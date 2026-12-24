@@ -101,11 +101,12 @@ class Bocon:
             const buf=await decode(bytes.buffer.slice(0));const id=regAudio('au'+uid(),{name:o.n,kind:'file',bytes:bytes.buffer,buffer:buf});
             addMedia(id,'aud');return id;""", {'b': b64, 'n': nombre or os.path.basename(ruta)})
 
-    def voz(self, ch, ruta, t=.35):
-        """Pone la voz al personaje (lip-sync automático). Regresa {aid, inicio, dur}."""
+    def voz(self, ch, ruta, t=.35, muda=False):
+        """Pone la voz al personaje (lip-sync automático). Regresa {aid, inicio, dur}.
+        muda=True: solo mueve la boca, sin sonar (cuando el audio original va aparte con b.sonido)."""
         aid = self._audio(ruta)
-        return self.js("""const o=arg,ch=cur().chars.find(c=>c.id===o.ch),c=addVoiceClip(ch,o.aid,o.t);refreshAll();
-            return {aid:o.aid,inicio:c.start,dur:S.audio[o.aid].dur};""", {'ch': ch, 'aid': aid, 't': t})
+        return self.js("""const o=arg,ch=cur().chars.find(c=>c.id===o.ch),c=addVoiceClip(ch,o.aid,o.t);if(o.muda) c.vol=0;refreshAll();
+            return {aid:o.aid,inicio:c.start,dur:S.audio[o.aid].dur};""", {'ch': ch, 'aid': aid, 't': t, 'muda': muda})
 
     def sonido(self, nombre_o_ruta, t, vol=.4):
         """Sonido rápido de Bocón ('pop','caja','error','golpe','whoosh','grillos','clic'…) o un archivo."""
