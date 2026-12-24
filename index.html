@@ -2159,16 +2159,18 @@ const BOCA_STYLES={
   gatito:{label:'Gatito :3',col:'#2a1018',draw:drawCatMouth},
   pato:{label:'Pico de pato',col:'#f2a71b',draw:drawBeakMouth},
   pixel:{label:'Pixel (8 bits)',col:'#1b1b1b',draw:drawPixelMouth},
-  gigante:{label:'Gigante (carcajada)',col:'#2a0a14',draw:drawGiantMouth,mini:.42}
+  gigante:{label:'Gigante (carcajada)',col:'#2a0a14',draw:drawGiantMouth,mini:.42,top:true}
 };
 const bocaCol=k=>(BOCA_STYLES[k]||BOCA_STYLES.caricatura).col;
+// las bocas con «top» (la gigante) se guardan aquí mientras se dibuja el personaje y se pintan al final, enfrente de los brazos
+let BOCA_TOP=null;
 // boca de un estilo, centrada en el origen; u = tamaño (el ancho de la boca es ~1.1u)
 function drawStyleMouth(c,u,key,col,po){
   const st=BOCA_STYLES[key]||BOCA_STYLES.caricatura,color=col||st.col,ex=po.ex||EXPR.neutral;
   const smile=clamp(ex.smile+(st.smile!=null?st.smile:.15)*(1-Math.abs(ex.smile)),-1,1);
   let mp=po.m||{w:1,h:0};
   if(st.minOpen&&(mp.h||0)<st.minOpen) mp=Object.assign({},mp,{h:st.minOpen,round:0,tt:1,tb:1,tongue:0,tongueUp:0,press:0,bite:0});
-  if(st.draw){st.draw(c,u,mp,smile,color,st);return;}
+  if(st.draw){if(st.top&&BOCA_TOP&&(mp.h||0)>=.05){BOCA_TOP.push({M:c.getTransform(),d:()=>st.draw(c,u,mp,smile,color,st)});return;}st.draw(c,u,mp,smile,color,st);return;}
   if(st.noTeeth) mp=Object.assign({},mp,{tt:0,tb:0,tongue:st.stitch?mp.tongue:0,tongueUp:0});
   if(st.led){rr(c,-.8*u,-.42*u,1.6*u,.92*u,.2*u);fill(c,'#0b1a22');}
   drawMouth(c,u,mp,smile,{mx:0,my:0,mw:st.mw||.55,mh:st.mh||.62,lw:st.lw||.055,kind:st.led?'led':'',stitch:st.stitch},{line:color,glow:color},st);
@@ -2596,9 +2598,11 @@ function bodyM(M,ch,u,act,rot,spin){
 function drawChar(c,ch,W,H,t){
   const X=charXf(ch,W,H,t);if(!X) return;const M=X.M;
   c.save();c.globalAlpha*=X.pl.o;c.transform(M.a,M.b,M.c,M.d,M.e,M.f);
+  const top=BOCA_TOP=[];
   if(ch.tpl==='png') drawPuppetInner(c,ch,X.po,X.tilt,X.arms,X.fx);
   else if(X.boca) drawBoca(c,X.u,ch,X.po);
   else drawProcInner(c,ch,X.u,X.po,X.tilt,X.arms,X.fx);
+  BOCA_TOP=null;for(const b of top){c.setTransform(b.M);b.d();}
   c.restore();
 }
 // personaje dibujado (ajolote, gato…) alrededor del origen, con sus accesorios
