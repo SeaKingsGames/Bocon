@@ -1598,6 +1598,7 @@ const MOVES={
   pelota:{label:'Rebota como pelota',g:'vel'},
   salto:{label:'Un salto',g:'est'},
   brincos:{label:'Brincando',g:'est'},
+  step:{label:'De golpe (corte)',g:'est'},
   caminando:{label:'Caminando',g:'est'},
   tambaleando:{label:'Tambaleándose',g:'est'},
   corriendo:{label:'Corriendo',g:'est'},
@@ -1605,12 +1606,13 @@ const MOVES={
   temblando:{label:'Temblando',g:'est'},
   girando:{label:'Dando vueltas',g:'est'}
 };
-const MOVE_SHORT={suave:'Suave',lineal:'Lineal',frenando:'Frena',acelerando:'Acelera',rebote:'Se pasa',elastico:'Elástico',pelota:'Pelota',salto:'Salto',brincos:'Brincos',caminando:'Camina',tambaleando:'Tambalea',corriendo:'Corre',volando:'Vuela',temblando:'Tiembla',girando:'Gira'};
+const MOVE_SHORT={suave:'Suave',step:'De golpe',lineal:'Lineal',frenando:'Frena',acelerando:'Acelera',rebote:'Se pasa',elastico:'Elástico',pelota:'Pelota',salto:'Salto',brincos:'Brincos',caminando:'Camina',tambaleando:'Tambalea',corriendo:'Corre',volando:'Vuela',temblando:'Tiembla',girando:'Gira'};
 // k: avance 0..1, dur: segundos, dir: -1/0/1 hacia dónde va
 function moveFx(type,k,dur,dir){
   const o={e:smooth(k),hopH:0,hopU:0,tilt:0,jx:0,spin:0,step:0,stepAmp:0,tuck:0},env=Math.min(1,k*6,(1-k)*6),steps=f=>Math.max(1,Math.round(dur*f));
   switch(type){
     case 'lineal':o.e=k;break;
+    case 'step':o.e=k<1?0:1;break;   // de golpe: no se ve nada a medio camino (cambios de toma)
     case 'frenando':o.e=1-Math.pow(1-k,3);break;
     case 'acelerando':o.e=k*k*k;break;
     case 'rebote':o.e=backOut(k);break;
