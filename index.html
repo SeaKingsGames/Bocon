@@ -4364,6 +4364,15 @@ Object.assign(ACC,{
       rr(c,-.76,-.92,1.38,.84,.06);fill(c,col);stroke(c,ACC_OUT,lw);rr(c,-.66,-.82,1.18,.64,.04);stroke(c,shade(col,-.35),.03);
       ell(c,-.07,-.5,.21,.21);fill(c,shade(col,.4));c.beginPath();c.moveTo(.03,-.62);c.bezierCurveTo(-.15,-.68,-.2,-.5,-.07,-.49);c.bezierCurveTo(.06,-.48,.06,-.32,-.17,-.36);c.moveTo(-.07,-.7);c.lineTo(-.07,-.3);stroke(c,shade(col,-.45),.04);
     }},
+  esponja:{label:'Esponja con jabón',at:'manos',col:'#ffc93c',s:1.1,follow:false,end:'rebota',spin:'gira',box:[-.66,-.62,.66,.34],
+    draw(c,col,lw){
+      rr(c,-.56,-.42,1.12,.62,.17);fill(c,col);stroke(c,ACC_OUT,lw);
+      for(const [x,y,r] of [[-.34,-.02,.05],[-.12,.06,.035],[.1,-.04,.055],[.36,.04,.04],[.22,.1,.028]]){c.beginPath();c.arc(x,y,r,0,7);fill(c,'rgba(120,70,0,.35)');}
+      const B=[[-.46,-.34,.15],[-.24,-.44,.18],[.02,-.4,.17],[.26,-.45,.18],[.48,-.33,.14]];
+      for(const [x,y,r] of B){c.beginPath();c.arc(x,y,r,0,7);fill(c,'#fff');stroke(c,ACC_OUT,lw);}
+      for(const [x,y,r] of B){c.beginPath();c.arc(x,y,r-lw*.45,0,7);fill(c,'#fff');}
+      for(const [x,y,r] of B){c.beginPath();c.arc(x+r*.1,y+r*.05,r*.55,.1,1.3);stroke(c,'#a9cdec',lw*.8);}
+    }},
   naipe:{label:'Naipe',at:'manos',col:'#e0354a',s:.95,follow:false,end:'queda',spin:'gira',box:[-.46,-1.2,.46,.06],
     draw(c,col,lw){
       const cz=(x,y,s)=>{c.beginPath();c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.5,y-s*.1,x-s*.8,y-s*1.1,x,y-s*.3);c.bezierCurveTo(x+s*.8,y-s*1.1,x+s*1.5,y-s*.1,x,y+s*.9);c.closePath();fill(c,col);};
@@ -4758,7 +4767,7 @@ const ACTIONS={
   celular:{label:'Ver el celular',dur:3,loop:[.55,2.35],front:'B',thumb:1,hold:[{side:'B',item:'celular',s:1.15}],
     keys:[{t:0},{t:.45,B:[-.52,.02],head:5,gaze:[.3,.9]},{t:1,B:[-.52,-.02],head:5,gaze:[.3,.9]},{t:1.6,B:[-.5,.04],head:6,gaze:[.25,.95]},{t:2.35,B:[-.52,.02],head:5,gaze:[.3,.9]}]},
   llamada:{label:'Hablar por teléfono',dur:3,loop:[.5,2.5],front:'B',thumb:1,hold:[{side:'B',item:'celular',y:-.15}],
-    keys:[{t:0},{t:.45,B:[.36,-.86],head:7,gaze:[-.4,-.1],irB:-12},{t:1.5,B:[.38,-.84],head:5,gaze:[-.5,0],irB:-12},{t:2.5,B:[.36,-.86],head:7,gaze:[-.4,-.1],irB:-12}]},
+    keys:[{t:0},{t:.45,B:[.72,-.62],head:4,gaze:[-.4,-.1],irB:-12},{t:1.5,B:[.73,-.6],head:2,gaze:[-.5,0],irB:-12},{t:2.5,B:[.72,-.62],head:4,gaze:[-.4,-.1],irB:-12}]},
   foto:{label:'Tomar una foto',dur:2.2,front:'AB',thumb:1,hold:[{side:'B',item:'celular',alt:['celular','camara']}],
     keys:[{t:0},{t:.5,B:[-.62,-.12],A:[-.42,-.08],gaze:[.2,0]},{t:1.1,B:[-.62,-.12],A:[-.42,-.08],gaze:[.2,0]},{t:1.2,B:[-.62,-.06],A:[-.42,-.02],gaze:[.2,0]},{t:1.4,B:[-.62,-.12],A:[-.42,-.08],gaze:[.2,0]}]},
   cantar:{label:'Cantar',dur:3,loop:[.4,2.4],front:'B',thumb:1,hold:[{side:'B',item:'micro',s:.85,alt:['micro','megafono','flor','paleta']}],
@@ -4800,6 +4809,10 @@ const ACTIONS={
     keys:[{t:0},{t:.55,B:[-.58,.18],A:[.6,.3],sq:-.16,gaze:[0,1],ex:'feliz',e:'out'},{t:1.4,B:[-.58,.18],A:[.6,.3],sq:-.16,gaze:[0,1]},{t:1.9,sq:0}]},
   brindar:{label:'Brindar',dur:2.6,loop:[.8,1.6],front:'B',thumb:.85,hold:[{side:'B',item:'taza',alt:['taza','lata','trofeo','flor']}],
     keys:[{t:0},{t:.35,B:[-.35,.25]},{t:.8,B:[.42,-.82],head:-3,gaze:[.3,-.6],ex:'feliz',e:'out'},{t:1.2,B:[.45,-.86],head:-4,gaze:[.3,-.6]},{t:1.6,B:[.42,-.82],head:-3,gaze:[.3,-.6]}]},
+  lavar:{label:'Lavar (tallar con esponja)',dur:1.5,loop:[.3,1.1],front:'B',thumb:.5,hold:[{side:'B',item:'esponja',s:1.2}],
+    keys:[{t:0},{t:.3,B:[.92,-.12],A:[-.3,.5],lean:5,head:4,gaze:[.8,-.1]},{t:.5,B:[.72,-.42],A:[-.3,.5],lean:2,head:1,sq:.03,gaze:[.8,-.3]},{t:.7,B:[.55,-.1],A:[-.32,.48],lean:-1,head:-2,gaze:[.8,0]},{t:.9,B:[.74,.2],A:[-.3,.5],lean:3,head:2,sq:-.03,gaze:[.8,.2]},{t:1.1,B:[.92,-.12],A:[-.3,.5],lean:5,head:4,gaze:[.8,-.1]}]},
+  reclamarTel:{label:'Reclamar por teléfono (con el dedo)',dur:2,loop:[.3,1.02],front:'B',thumb:.3,hold:[{side:'B',item:'celular',y:-.15}],
+    keys:[{t:0},{t:.3,A:{a:[128,58]},B:[.72,-.62],head:4,lean:3,irB:-12,e:'out'},{t:.48,A:{a:[126,34]},B:[.72,-.6],head:1,lean:5,sq:-.03,irB:-12},{t:.66,A:{a:[128,58]},B:[.72,-.62],head:4,lean:3,irB:-12},{t:.84,A:{a:[126,34]},B:[.72,-.6],head:1,lean:5,sq:-.03,irB:-12},{t:1.02,A:{a:[128,58]},B:[.72,-.62],head:4,lean:3,irB:-12}]},
   barrer:{label:'Barrer',dur:1.8,loop:[.3,1.1],front:'B',thumb:.5,hold:[{side:'B',item:'escoba'}],
     keys:[{t:0},{t:.3,B:[.95,.45],A:[-.2,.6],sq:-.03,bx:.04,head:5,gaze:[.6,.8]},{t:.7,B:[-.15,.78],A:[-.35,.5],sq:-.08,bx:-.05,head:-4,gaze:[-.3,.9]},{t:1.1,B:[.95,.45],A:[-.2,.6],sq:-.03,bx:.04,head:5,gaze:[.6,.8]}]},
   pesas:{label:'Levantar pesas',dur:2.4,loop:[.3,2.1],front:'AB',thumb:.7,hold:[{side:'A',item:'pesa',s:.55},{side:'B',item:'pesa',s:.55}],
@@ -10877,7 +10890,7 @@ const REC_IMGS=[
   {k:'tiempoBoca',label:'El Tiempo: boca abierta',src:'recursos/imagenes/el-tiempo/boca.webp',cat:'Personajes',pro:1},
   {k:'tiempoManecillas',label:'El Tiempo: manecillas (gíralas)',src:'recursos/imagenes/el-tiempo/manecillas.webp',cat:'Personajes',pro:1},
   {k:'tiempoMano',label:'El Tiempo: mano',src:'recursos/imagenes/el-tiempo/mano.webp',cat:'Personajes',pro:1},
-  {k:'perfume',label:'Perfume',src:'recursos/imagenes/perfume.webp',cat:'Cosas'},{k:'recibos',label:'Recibos por pagar',src:'recursos/imagenes/recibos.webp',cat:'Cosas'},{k:'carteraVacia',label:'Cartera vacía (con polilla)',src:'recursos/imagenes/cartera-vacia.webp',cat:'Cosas',pro:1},{k:'moto',label:'Moto',src:'recursos/imagenes/moto.webp',cat:'Cosas',pro:1},{k:'banca',label:'Banca de parque',src:'recursos/imagenes/banca.webp',cat:'Cosas',layer:'atras'},{k:'castilloNaipes',label:'Castillo de naipes',src:'recursos/imagenes/castillo-naipes.webp',cat:'Cosas',pro:1},{k:'naipeCorazones',label:'Naipe de corazones',src:'recursos/imagenes/naipe-corazones.webp',cat:'Cosas'},{k:'naipePicas',label:'Naipe de picas',src:'recursos/imagenes/naipe-picas.webp',cat:'Cosas'},{k:'naipeReverso',label:'Naipe volteado',src:'recursos/imagenes/naipe-reverso.webp',cat:'Cosas'},{k:'carroBocinas',label:'Carro con bocinas (mete a alguien atrás y se ve por la ventana)',src:'recursos/imagenes/carro-bocinas.webp',cat:'Cosas',pro:1},{k:'conoBocina',label:'Bocina redonda',src:'recursos/imagenes/cono-bocina.webp',cat:'Cosas'},{k:'estatua',label:'Estatua del ajolote ilustre',src:'recursos/imagenes/estatua.webp',cat:'Cosas',layer:'atras'},{k:'estatuaHarta',label:'Estatua harta',src:'recursos/imagenes/estatua-harta.webp',cat:'Cosas',layer:'atras',pro:1},
+  {k:'perfume',label:'Perfume',src:'recursos/imagenes/perfume.webp',cat:'Cosas'},{k:'recibos',label:'Recibos por pagar',src:'recursos/imagenes/recibos.webp',cat:'Cosas'},{k:'carteraVacia',label:'Cartera vacía (con polilla)',src:'recursos/imagenes/cartera-vacia.webp',cat:'Cosas',pro:1},{k:'moto',label:'Moto',src:'recursos/imagenes/moto.webp',cat:'Cosas',pro:1},{k:'banca',label:'Banca de parque',src:'recursos/imagenes/banca.webp',cat:'Cosas',layer:'atras'},{k:'castilloNaipes',label:'Castillo de naipes',src:'recursos/imagenes/castillo-naipes.webp',cat:'Cosas',pro:1},{k:'naipeCorazones',label:'Naipe de corazones',src:'recursos/imagenes/naipe-corazones.webp',cat:'Cosas'},{k:'naipePicas',label:'Naipe de picas',src:'recursos/imagenes/naipe-picas.webp',cat:'Cosas'},{k:'naipeReverso',label:'Naipe volteado',src:'recursos/imagenes/naipe-reverso.webp',cat:'Cosas'},{k:'camioneta',label:'Camioneta',src:'recursos/imagenes/camioneta.webp',cat:'Cosas',layer:'atras'},{k:'espuma',label:'Montón de espuma',src:'recursos/imagenes/espuma.webp',cat:'Cosas'},{k:'espumaChorreada',label:'Espuma escurriendo',src:'recursos/imagenes/espuma-chorreada.webp',cat:'Cosas'},{k:'cubeta',label:'Cubeta con jabón',src:'recursos/imagenes/cubeta.webp',cat:'Cosas'},{k:'portarretratos',label:'Portarretratos (vacío)',src:'recursos/imagenes/portarretratos.webp',cat:'Cosas'},{k:'llamadaEntrante',label:'Llamada entrante (mete a alguien atrás y se ve en el círculo)',src:'recursos/imagenes/llamada-entrante.webp',cat:'Cosas',pro:1},{k:'carroBocinas',label:'Carro con bocinas (mete a alguien atrás y se ve por la ventana)',src:'recursos/imagenes/carro-bocinas.webp',cat:'Cosas',pro:1},{k:'conoBocina',label:'Bocina redonda',src:'recursos/imagenes/cono-bocina.webp',cat:'Cosas'},{k:'estatua',label:'Estatua del ajolote ilustre',src:'recursos/imagenes/estatua.webp',cat:'Cosas',layer:'atras'},{k:'estatuaHarta',label:'Estatua harta',src:'recursos/imagenes/estatua-harta.webp',cat:'Cosas',layer:'atras',pro:1},
   {k:'chancla',label:'Chancla',src:'recursos/imagenes/chancla.webp',cat:'Cosas',pro:1},
   {k:'multitud',label:'Multitud festejando',src:'recursos/imagenes/multitud-festejando.webp',cat:'Redes',pro:1},
   {k:'vela',label:'Vela',src:'recursos/imagenes/vela.webp',cat:'Cosas'},
@@ -11209,7 +11222,7 @@ const REC_IMGS=[
   {k:'regalosNavidad',label:'Regalos de Navidad',src:'recursos/imagenes/regalos-navidad.webp',cat:'Navidad',pro:1}
 ];
 // gestos (EXPR) y acciones (ACTIONS) de la app que son de Pro; los demás son gratis
-const REC_PRO=new Set(['golpearMesa','vuelta','motociclista','afuera','puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
+const REC_PRO=new Set(['reclamarTel','golpearMesa','vuelta','motociclista','afuera','puntitas','patada','proponer','chocarManos','orejitas','caballito','incomodo','incredulo','explicar','explicar2','enSerio','sintiendo','balancearse','reganar','secarse','inocente','persignarse','apenado','palmadaFrente','tirarse','risaHisterica','revolcarse']);
 const PRO_STAR='<i class="pro-tag" title="Bocón Pro">✦</i>';
 const recTag=k=>!isPro()&&REC_PRO.has(k)?PRO_STAR:'';
 const recItemTag=it=>it.pro&&!isPro()?PRO_STAR:'';
